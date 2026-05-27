@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Greedy Baby Game UI</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      background: #222;
+    }
+    .top-bar button {
+      background: #444;
+      border: none;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+    .balance {
+      background: #ffcc00;
+      color: #000;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    /* Wheel container */
+    .game-area {
+      margin: 15px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      max-width: 350px;
+    }
+    .wheel {
+      width: 250px;
+      height: 250px;
+      border: 10px solid #ff9800;
+      border-radius: 50%;
+      background: radial-gradient(circle, #222 60%, #ff9800);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .wheel span {
+      width: 50%;
+      font-size: 14px;
+      color: #fff;
+    }
+    .center-elephant {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 25px;
+      color: #000;
+      font-weight: bold;
+    }
+
+    /* Hand icon */
+    .hand-icon {
+      margin-left: 10px;
+      font-size: 40px;
+      color: #ffcc00;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Bet time */
+    .bet-time {
+      margin: 15px auto;
+      background: red;
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Betting chips */
+    .chips {
+      margin: 15px auto;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      background: #444;
+      padding: 10px 15px;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .chip:hover {
+      background: #ffcc00;
+      color: #000;
+    }
+
+    /* Results section */
+    .results {
+      margin: 15px auto;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      max-width: 300px;
+    }
+    .result-box {
+      background: #333;
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {apiKey:"AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",authDomain:"legentblog.firebaseapp.com",projectId:"legentblog",storageBucket:"legentblog.firebasestorage.app",messagingSenderId:"927860914641",appId:"1:927860914641:web:bcc32c938878fb485c08f0"};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+onAuthStateChanged(auth,(user)=>{if(!user)location.href="sign-up.html";});
+</script>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <button onclick="window.location.href='home.html'">← Back</button>
+    <div class="balance">💰 5000</div>
+    <button>⚙️</button>
+  </div>
+
+  <!-- Title -->
+  <h2>🎮 Greedy Baby 🎮</h2>
+
+  <!-- Game area -->
+  <div class="game-area">
+    <div class="wheel">
+      <span>🍎 x5</span>
+      <span>🍉 x15</span>
+      <span>🍌 x25</span>
+      <span>🍇 x50</span>
+      <div class="center-elephant">🐘</div>
+    </div>
+    <div class="hand-icon">✋</div>
+  </div>
+
+  <!-- Bet time -->
+  <div class="bet-time">30s</div>
+
+  <!-- Betting chips -->
+  <div class="chips">
+    <div class="chip">100</div>
+    <div class="chip">1K</div>
+    <div class="chip">5K</div>
+    <div class="chip">10K</div>
+    <div class="chip">50K</div>
+  </div>
+
+  <!-- Results -->
+  <h3>Results</h3>
+  <div class="results">
+    <div class="result-box">🍎</div>
+    <div class="result-box">🍉</div>
+    <div class="result-box">🍌</div>
+    <div class="result-box">🍇</div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diamond Store - Dosti Live</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --accent: #ffd54f;
+      --primary: #111827;
+      --muted: #8b8b95;
+      --card: #ffffff;
+      --radius: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: var(--bg); }
+    .wrap { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 80px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.1);
+      color: white;
+    }
+    .header-row { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .header-title { flex: 1; font-size: 20px; font-weight: 700; }
+    .balance-badge {
+      background: rgba(255,255,255,.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Content */
+    .content { padding: 16px; max-width: 500px; margin: 0 auto; width: 100%; }
+
+    .info-card {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: white;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .info-card h3 { font-size: 16px; margin-bottom: 8px; opacity: .9; }
+    .info-card .big-num { font-size: 36px; font-weight: 800; margin: 8px 0; }
+
+    /* Diamond Packages */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .package-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 3px solid transparent;
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
+    }
+    .package-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+    .package-card.selected { border-color: #8b5cf6; background: #f5f3ff; }
+    .package-icon { font-size: 32px; margin-bottom: 8px; }
+    .package-amount { font-size: 22px; font-weight: 800; color: #8b5cf6; }
+    .package-price { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .package-bonus {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: inline-block;
+    }
+
+    /* Payment Methods */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+    .payment-methods {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .payment-method {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      border: 2px solid #e5e7eb;
+      transition: all 0.2s;
+    }
+    .payment-method:hover { border-color: #8b5cf6; }
+    .payment-method.selected { border-color: #8b5cf6; background: #f5f3ff; }
+    .payment-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .payment-info { flex: 1; }
+    .payment-name { font-weight: 700; font-size: 14px; }
+    .payment-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .payment-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #d1d5db;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 12px;
+    }
+    .payment-method.selected .payment-check {
+      background: #8b5cf6;
+      border-color: #8b5cf6;
+    }
+
+    /* Buy Button */
+    .buy-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .buy-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .buy-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(139,92,246,.3);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .modal-overlay.active { visibility: visible; opacity: 1; }
+    .modal-box {
+      background: white;
+      width: 90%;
+      max-width: 380px;
+      border-radius: 24px;
+      padding: 24px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-box h3 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+      color: var(--primary);
+    }
+    .modal-box label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    .modal-box input, .modal-box textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 4px;
+    }
+    .modal-box input:focus { border-color: #8b5cf6; }
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .modal-btns button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-submit {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: white;
+    }
+    .modal-cancel {
+      background: #f3f4f6;
+      color: #666;
+    }
+
+    .order-summary {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 16px 0;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+    }
+    .summary-row.total {
+      border-top: 2px solid #e5e7eb;
+      margin-top: 8px;
+      padding-top: 12px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 2000;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #10b981; }
+    .toast.error { background: #ef4444; }
+
+    .pending-notice {
+      background: #fffbeb;
+      border: 2px solid #fef3c7;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #92400e;
+      display: flex;
+      gap: 10px;
+    }
+    .pending-notice i { color: #f59e0b; font-size: 18px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="header-row">
+      <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+      <div class="header-title"><i class="fas fa-gem"></i> Diamond Store</div>
+      <div class="balance-badge">
+        <i class="fas fa-coins"></i>
+        <span id="userCoins">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="info-card">
+      <h3>Your Diamond Balance</h3>
+      <div class="big-num">💎 <span id="userDiamonds">0</span></div>
+      <p style="font-size:13px;opacity:.9">Purchase diamonds to unlock premium features</p>
+    </div>
+
+    <div class="section-title">Select Package</div>
+    <div class="packages-grid" id="packagesGrid">
+      <div class="package-card" data-diamonds="100" data-price="50">
+        <div class="package-icon">💎</div>
+        <div class="package-amount">100</div>
+        <div class="package-price">₹50</div>
+      </div>
+      <div class="package-card" data-diamonds="300" data-price="140">
+        <div class="package-icon">💎</div>
+        <div class="package-amount">300</div>
+        <div class="package-price">₹140</div>
+        <span class="package-bonus">+10% Bonus</span>
+      </div>
+      <div class="package-card" data-diamonds="500" data-price="220">
+        <div class="package-icon">💎</div>
+        <div class="package-amount">500</div>
+        <div class="package-price">₹220</div>
+        <span class="package-bonus">+15% Bonus</span>
+      </div>
+      <div class="package-card" data-diamonds="1000" data-price="400">
+        <div class="package-icon">💎</div>
+        <div class="package-amount">1000</div>
+        <div class="package-price">₹400</div>
+        <span class="package-bonus">+20% Bonus</span>
+      </div>
+      <div class="package-card" data-diamonds="2000" data-price="750">
+        <div class="package-icon">💎</div>
+        <div class="package-amount">2000</div>
+        <div class="package-price">₹750</div>
+        <span class="package-bonus">+25% Bonus</span>
+      </div>
+      <div class="package-card" data-diamonds="5000" data-price="1800">
+        <div class="package-icon">💎</div>
+        <div class="package-amount">5000</div>
+        <div class="package-price">₹1800</div>
+        <span class="package-bonus">+30% Bonus</span>
+      </div>
+    </div>
+
+    <div class="section-title">Payment Method</div>
+    <div class="payment-methods" id="paymentMethods">
+      <div style="text-align:center;padding:20px;color:#94a3b8;">Loading payment methods...</div>
+    </div>
+
+    <button class="buy-btn" id="buyBtn" disabled>
+      <i class="fas fa-shopping-cart"></i>
+      <span>Select Package & Payment Method</span>
+    </button>
+
+    <div class="pending-notice">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Note:</strong> After payment, your order will be reviewed by admin. Diamonds will be added to your account once approved (usually within 5-30 minutes).
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-credit-card"></i> Complete Payment</h3>
+
+    <div class="order-summary">
+      <div class="summary-row">
+        <span>Package:</span>
+        <span><strong id="summaryDiamonds">0</strong> 💎</span>
+      </div>
+      <div class="summary-row">
+        <span>Payment Method:</span>
+        <span id="summaryMethod">—</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total Amount:</span>
+        <span style="color:#8b5cf6">₹<span id="summaryPrice">0</span></span>
+      </div>
+    </div>
+
+    <label>Transaction ID / Reference Number *</label>
+    <input type="text" id="transactionId" placeholder="Enter transaction ID" required>
+
+    <label>Payment Account (Phone/UPI ID/Card Last 4 digits)</label>
+    <input type="text" id="paymentAccount" placeholder="e.g., 9876543210 or user@upi">
+
+    <label>Additional Notes (Optional)</label>
+    <textarea id="paymentNotes" rows="2" placeholder="Any additional information..."></textarea>
+
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closePaymentModal()">Cancel</button>
+      <button class="modal-submit" id="submitPayment"><i class="fas fa-check"></i> Submit Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, push, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+  authDomain: "legentblog.firebaseapp.com",
+  databaseURL: "https://legentblog-default-rtdb.firebaseio.com",
+  projectId: "legentblog",
+  storageBucket: "legentblog.firebasestorage.app",
+  messagingSenderId: "927860914641",
+  appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+let currentUser = null;
+let selectedPackage = null;
+let selectedPayment = null;
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+// Load payment methods from Firebase
+async function loadPaymentMethods() {
+  const container = document.getElementById('paymentMethods');
+  try {
+    const methodsRef = ref(db, 'payment_methods');
+    const snap = await get(methodsRef);
+
+    if (!snap.exists()) {
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;">No payment methods available</div>';
+      return;
+    }
+
+    const methods = snap.val();
+    const methodsArray = Object.entries(methods).filter(([id, m]) => m.enabled);
+
+    if (methodsArray.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;">No payment methods available</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+
+    methodsArray.forEach(([id, method]) => {
+      const div = document.createElement('div');
+      div.className = 'payment-method';
+      div.dataset.method = method.name;
+
+      const iconStyle = method.color ? `background:${method.color}` : '';
+      const iconClass = method.icon || 'fas fa-wallet';
+
+      div.innerHTML = `
+        <div class="payment-icon" style="${iconStyle}"><i class="${iconClass}"></i></div>
+        <div class="payment-info">
+          <div class="payment-name">${method.name}</div>
+          <div class="payment-desc">${method.description || ''}</div>
+        </div>
+        <div class="payment-check"><i class="fas fa-check"></i></div>
+      `;
+
+      div.onclick = () => {
+        document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+        div.classList.add('selected');
+        selectedPayment = method.name;
+        updateBuyButton();
+      };
+
+      container.appendChild(div);
+    });
+  } catch(e) {
+    console.error('Error loading payment methods:', e);
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:#ef4444;">Failed to load payment methods</div>';
+  }
+}
+
+// Package selection
+document.querySelectorAll('.package-card').forEach(card => {
+  card.onclick = () => {
+    document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedPackage = {
+      diamonds: parseInt(card.dataset.diamonds),
+      price: parseInt(card.dataset.price)
+    };
+    updateBuyButton();
+  };
+});
+
+// Payment method selection - removed, now handled in loadPaymentMethods()
+
+function updateBuyButton() {
+  const btn = document.getElementById('buyBtn');
+  if (selectedPackage && selectedPayment) {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fas fa-shopping-cart"></i> <span>Buy ${selectedPackage.diamonds} 💎 for ₹${selectedPackage.price}</span>`;
+  } else {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-shopping-cart"></i> <span>Select Package & Payment Method</span>';
+  }
+}
+
+document.getElementById('buyBtn').onclick = () => {
+  if (!selectedPackage || !selectedPayment) return;
+
+  document.getElementById('summaryDiamonds').textContent = selectedPackage.diamonds;
+  document.getElementById('summaryPrice').textContent = selectedPackage.price;
+  document.getElementById('summaryMethod').textContent = selectedPayment;
+  document.getElementById('transactionId').value = '';
+  document.getElementById('paymentAccount').value = '';
+  document.getElementById('paymentNotes').value = '';
+
+  document.getElementById('paymentModal').classList.add('active');
+};
+
+window.closePaymentModal = function() {
+  document.getElementById('paymentModal').classList.remove('active');
+};
+
+document.getElementById('submitPayment').onclick = async () => {
+  const txId = document.getElementById('transactionId').value.trim();
+  if (!txId) {
+    showToast('Please enter transaction ID', 'error');
+    return;
+  }
+
+  const account = document.getElementById('paymentAccount').value.trim();
+  const notes = document.getElementById('paymentNotes').value.trim();
+
+  if (!currentUser) {
+    showToast('Please login first', 'error');
+    return;
+  }
+
+  try {
+    const userSnap = await get(ref(db, `users/${currentUser.uid}`));
+    const userData = userSnap.exists() ? userSnap.val() : {};
+
+    const orderData = {
+      uid: currentUser.uid,
+      userName: userData.name || currentUser.displayName || 'User',
+      userEmail: currentUser.email || '',
+      diamonds: selectedPackage.diamonds,
+      amount: selectedPackage.price,
+      paymentMethod: selectedPayment,
+      transactionId: txId,
+      paymentAccount: account,
+      notes: notes,
+      status: 'pending',
+      timestamp: Date.now(),
+      createdAt: new Date().toISOString()
+    };
+
+    await push(ref(db, 'recharges'), orderData);
+
+    closePaymentModal();
+    showToast('Order submitted! Waiting for admin approval...', 'success');
+
+    // Reset selections
+    document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+    selectedPackage = null;
+    selectedPayment = null;
+    updateBuyButton();
+
+  } catch(e) {
+    showToast('Failed to submit order: ' + e.message, 'error');
+    console.error(e);
+  }
+};
+
+// Load user data
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = 'sign-up.html';
+    return;
+  }
+  currentUser = user;
+
+  const userSnap = await get(ref(db, `users/${user.uid}`));
+  if (userSnap.exists()) {
+    const data = userSnap.val();
+    document.getElementById('userCoins').textContent = (data.coins || 0).toLocaleString();
+    document.getElementById('userDiamonds').textContent = (data.diamonds || 0).toLocaleString();
+  }
+
+  // Load payment methods
+  loadPaymentMethods();
+});
+</script>
+</body>
+</html>

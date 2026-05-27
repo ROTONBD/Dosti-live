@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Profile - Dosti Live</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --accent: #ffd54f;
+      --primary: #111827;
+      --muted: #8b8b95;
+      --card: #ffffff;
+      --radius: 18px;
+      --gap: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+    }
+
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 60px;
+    }
+
+    .header {
+      background: linear-gradient(180deg, #ffef9e 0%, #fff5e5 60%);
+      padding: 22px 18px 28px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.05);
+      position: relative;
+    }
+
+    /* Cover Photo */
+    .cover-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 110px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      overflow: hidden;
+    }
+    .cover-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cover-edit-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      border: none;
+      border-radius: 20px;
+      padding: 5px 12px;
+      color: white;
+      font-size: 11px;
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cover-edit-btn:hover { background: rgba(0,0,0,0.8); }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+      margin-top: 30px;
+    }
+
+    .avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      flex: 0 0 74px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 28px;
+      color: white;
+      box-shadow: 0 6px 14px rgba(0,0,0,.08);
+      border: 3px solid rgba(255,255,255,.8);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar[data-editable="true"]::after {
+      content: "📷";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: rgba(0,0,0,0.7);
+      border-radius: 50%;
+      font-size: 12px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .avatar[data-editable="true"]:hover::after {
+      opacity: 1;
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edit-icon {
+      font-size: 14px;
+      color: #888;
+      cursor: pointer;
+      opacity: 0.6;
+    }
+    .edit-icon:hover { opacity: 1; }
+
+    .userid {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .follow-btn {
+      margin-top: 10px;
+      padding: 6px 20px;
+      border: none;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .follow-btn.show { display: inline-block; }
+    .follow-btn.follow { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; }
+    .follow-btn.following { background: #e0e0e0; color: #666; }
+    .follow-btn:active { transform: scale(0.96); }
+
+    .counts {
+      margin-top: 10px;
+      display: flex;
+      gap: 20px;
+    }
+    .count-item { text-align: center; }
+    .count-number { font-weight: 700; font-size: 16px; color: var(--primary); }
+    .count-label { font-size: 11px; color: var(--muted); }
+
+    .content {
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      flex-direction: column;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(15,15,15,0.03);
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .menu-row:active { transform: translateY(1px); background: #f0f0f0; }
+    .icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #f8f8fc;
+      font-size: 18px;
+    }
+    .menu-label { flex: 1; font-weight: 600; color: var(--primary); }
+    .menu-meta { color: var(--muted); font-size: 13px; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      margin: 14px;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #f59e0b; font-weight: 700; }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      border-top: 3px solid #4facfe;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .firebase-status {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      background: #4caf50;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 100;
+    }
+    .firebase-status.offline { background: #ff3b30; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal-container {
+      background: white;
+      width: 85%;
+      max-width: 320px;
+      border-radius: 28px;
+      padding: 20px;
+      text-align: center;
+    }
+    .modal-container h3 { font-size: 18px; margin-bottom: 16px; }
+    .modal-container input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 40px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+    .modal-buttons { display: flex; gap: 12px; justify-content: center; }
+    .modal-buttons button {
+      padding: 8px 18px;
+      border-radius: 40px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-save { background: #4facfe; color: white; }
+    .modal-cancel { background: #e9ecef; }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 13px;
+      z-index: 1100;
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+    }
+    .toast-msg.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="firebase-status" id="firebaseStatus"><i class="fas fa-circle"></i><span>Connecting...</span></div>
+  <header class="header">
+    <div class="cover-container" id="coverContainer">
+      <img id="coverImg" src="" alt="Cover">
+      <button class="cover-edit-btn" id="editCoverBtn"><i class="fas fa-camera"></i> Cover</button>
+    </div>
+    <div class="top-row">
+      <div class="avatar" id="avatar">
+        <div class="spinner" id="avatarSpinner"></div>
+      </div>
+      <div class="profile-info">
+        <div class="name">
+          <span id="displayName"><div class="spinner" id="nameSpinner"></div></span>
+          <i class="fas fa-pencil-alt edit-icon" id="editNameIcon" style="display:none;"></i>
+        </div>
+        <div class="userid">ID: <span id="userid">---</span></div>
+        <div class="counts">
+          <div class="count-item"><div class="count-number" id="followers">0</div><div class="count-label">Followers</div></div>
+          <div class="count-item"><div class="count-number" id="following">0</div><div class="count-label">Following</div></div>
+          <div class="count-item"><div class="count-number" id="visitors">0</div><div class="count-label">Visitors</div></div>
+        </div>
+        <button class="follow-btn" id="followBtn">Follow</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:16px;">
+      <div style="display:flex;justify-content:space-around;text-align:center;">
+        <div>
+          <div style="font-size:24px;font-weight:800;margin-bottom:4px;">💎 <span id="userDiamonds">0</span></div>
+          <div style="font-size:12px;opacity:0.9;">Diamonds</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.3);"></div>
+        <div>
+          <div style="font-size:24px;font-weight:800;margin-bottom:4px;">🪙 <span id="userCoins">0</span></div>
+          <div style="font-size:12px;opacity:0.9;">Coins</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="menu">
+        <div class="menu-row" data-field="name">
+          <div class="icon">👤</div>
+          <div class="menu-label">Display Name</div>
+          <div class="menu-meta" id="infoDisplayName">—</div>
+        </div>
+        <div class="menu-row" data-field="username">
+          <div class="icon">🏷️</div>
+          <div class="menu-label">Username</div>
+          <div class="menu-meta" id="infoUsername">—</div>
+        </div>
+        <div class="menu-row">
+          <div class="icon">📧</div>
+          <div class="menu-label">Email</div>
+          <div class="menu-meta" id="infoEmail">—</div>
+        </div>
+        <div class="menu-row" data-field="phone">
+          <div class="icon">📱</div>
+          <div class="menu-label">Phone</div>
+          <div class="menu-meta" id="infoPhone">—</div>
+        </div>
+        <div class="menu-row" data-field="dob">
+          <div class="icon">🎂</div>
+          <div class="menu-label">Date of Birth</div>
+          <div class="menu-meta" id="infoDob">—</div>
+        </div>
+        <div class="menu-row" data-field="gender">
+          <div class="icon">⚧</div>
+          <div class="menu-label">Gender</div>
+          <div class="menu-meta" id="infoGender">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="menuCard">
+      <div class="menu">
+        <div class="menu-row" data-key="wallet"><div class="icon">💼</div><div class="menu-label">Wallet</div><div class="menu-meta">›</div></div>
+        <div class="menu-row" data-key="invite"><div class="icon">🎁</div><div class="menu-label">Invite Friends</div><div class="menu-meta">Earn Coins</div></div>
+        <div class="menu-row" data-key="medal"><div class="icon">🏅</div><div class="menu-label">Medal</div><div class="menu-meta">›</div></div>
+        <div class="menu-row" data-key="svip"><div class="icon">💎</div><div class="menu-label">SVIP</div><div class="menu-meta">Join now</div></div>
+        <div class="menu-row" data-key="level"><div class="icon">👑</div><div class="menu-label">Level</div><div class="menu-meta" id="levelValue">Lv.1</div></div>
+        <div class="menu-row" data-key="store"><div class="icon">🛒</div><div class="menu-label">Store</div><div class="menu-meta">›</div></div>
+        <div class="menu-row" id="logoutRow"><div class="icon">🚪</div><div class="menu-label" style="color:#e53e3e">Logout</div><div class="menu-meta">›</div></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" onclick="window.location.href='home.html'"><i class="fas fa-home"></i><span>Home</span></div>
+    <div class="nav-item" onclick="window.location.href='message.html'"><i class="fas fa-comment"></i><span>Message</span></div>
+    <div class="nav-item active"><i class="fas fa-user"></i><span>Me</span></div>
+  </nav>
+</div>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal-container">
+    <h3 id="modalTitle">Edit</h3>
+    <input type="text" id="modalInput" placeholder="New value" />
+    <div class="modal-buttons">
+      <button class="modal-cancel" id="modalCancel">Cancel</button>
+      <button class="modal-save" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast-msg" id="toastMsg"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getDatabase, ref, get, update as rtdbUpdate } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+    authDomain: "legentblog.firebaseapp.com",
+    databaseURL: "https://legentblog-default-rtdb.firebaseio.com",
+    projectId: "legentblog",
+    storageBucket: "legentblog.firebasestorage.app",
+    messagingSenderId: "927860914641",
+    appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const rtdb = getDatabase(app);
+  const storage = getStorage(app);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const profileUid = urlParams.get('uid');
+  let currentUser = null;
+  let isOwnProfile = true;
+  let targetUid = null;
+  let currentEditField = null;
+
+  function showToast(msg, isError = false) {
+    const toast = document.getElementById('toastMsg');
+    toast.textContent = msg;
+    toast.style.background = isError ? '#e53e3e' : '#1e293b';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // Upload Profile Picture
+  async function uploadProfilePicture(file) {
+    if (!currentUser || !isOwnProfile) return;
+    showToast("Uploading...");
+    const fileRef = storageRef(storage, `profile_pics/${currentUser.uid}.jpg`);
+    try {
+      await uploadBytes(fileRef, file);
+      const photoURL = await getDownloadURL(fileRef);
+      await rtdbUpdate(ref(rtdb, `users/${currentUser.uid}`), { photoURL });
+      await updateProfile(auth.currentUser, { photoURL });
+      document.getElementById('avatar').innerHTML = `<img src="${photoURL}" alt="avatar">`;
+      showToast("Profile picture updated!");
+    } catch(e) { showToast("Upload failed", true); console.error(e); }
+  }
+
+  // Upload Cover Photo
+  async function uploadCoverPhoto(file) {
+    if (!currentUser || !isOwnProfile) return;
+    showToast("Uploading cover...");
+    const fileRef = storageRef(storage, `cover_photos/${currentUser.uid}.jpg`);
+    try {
+      await uploadBytes(fileRef, file);
+      const coverURL = await getDownloadURL(fileRef);
+      await rtdbUpdate(ref(rtdb, `users/${currentUser.uid}`), { coverPhoto: coverURL });
+      document.getElementById('coverImg').src = coverURL;
+      document.getElementById('coverImg').style.display = 'block';
+      showToast("Cover photo updated!");
+    } catch(e) { showToast("Cover upload failed", true); }
+  }
+
+  async function updateUserField(field, value) {
+    if (!targetUid) return;
+    const updateObj = {};
+    if (field === 'name') updateObj.name = value;
+    else if (field === 'username') updateObj.username = value;
+    else if (field === 'phone') updateObj.phone = value;
+    else if (field === 'dob') updateObj.dob = value;
+    else if (field === 'gender') updateObj.gender = value.toLowerCase();
+    else return;
+    try {
+      await rtdbUpdate(ref(rtdb, `users/${targetUid}`), updateObj);
+      if (field === 'name') {
+        await updateProfile(auth.currentUser, { displayName: value });
+        document.getElementById('displayName').innerText = value;
+        document.getElementById('infoDisplayName').innerText = value;
+      }
+      if (field === 'username') document.getElementById('infoUsername').innerText = value;
+      if (field === 'phone') document.getElementById('infoPhone').innerText = value;
+      if (field === 'dob') document.getElementById('infoDob').innerText = value;
+      if (field === 'gender') document.getElementById('infoGender').innerText = value.charAt(0).toUpperCase() + value.slice(1);
+      showToast(`${field} updated`);
+    } catch(e) { showToast("Update failed", true); console.error(e); }
+  }
+
+  async function loadProfile(uid) {
+    try {
+      // Load from Realtime Database
+      const userRef = ref(rtdb, `users/${uid}`);
+      const snapshot = await get(userRef);
+      let data = {};
+      if(snapshot.exists()) data = snapshot.val();
+      
+      const displayName = data.name || (isOwnProfile && currentUser ? (currentUser.displayName || "User") : "User");
+      document.getElementById('displayName').innerText = displayName;
+      document.getElementById('infoDisplayName').innerText = displayName;
+      document.getElementById('infoUsername').innerText = data.username || "—";
+      document.getElementById('infoEmail').innerText = data.email || (currentUser?.email || "—");
+      document.getElementById('infoPhone').innerText = data.phone || "—";
+      document.getElementById('infoDob').innerText = data.dob || "—";
+      document.getElementById('infoGender').innerText = data.gender ? data.gender.charAt(0).toUpperCase() + data.gender.slice(1) : "—";
+      document.getElementById('userid').innerText = uid.substring(0, 8);
+      
+      // Avatar
+      const avatarEl = document.getElementById('avatar');
+      if(data.photoURL || (currentUser?.photoURL)) {
+        const url = data.photoURL || currentUser?.photoURL;
+        avatarEl.innerHTML = `<img src="${url}" alt="avatar">`;
+      } else {
+        avatarEl.innerHTML = displayName.substring(0,2).toUpperCase();
+        avatarEl.style.fontSize = '28px';
+        avatarEl.style.display = 'flex';
+        avatarEl.style.alignItems = 'center';
+        avatarEl.style.justifyContent = 'center';
+      }
+      
+      if(isOwnProfile) avatarEl.setAttribute('data-editable', 'true');
+      else avatarEl.removeAttribute('data-editable');
+      
+      // Cover Photo
+      if(data.coverPhoto) {
+        document.getElementById('coverImg').src = data.coverPhoto;
+        document.getElementById('coverImg').style.display = 'block';
+      } else {
+        document.getElementById('coverImg').style.display = 'none';
+      }
+      
+      // Level
+      if(data.level) document.getElementById('levelValue').innerText = "Lv." + data.level;
+
+      // Coins and Diamonds
+      document.getElementById('userCoins').innerText = (data.coins || 0).toLocaleString();
+      document.getElementById('userDiamonds').innerText = (data.diamonds || 0).toLocaleString();
+
+      // Followers count from Firestore
+      const userDoc = await getDoc(doc(db, "users", uid));
+      if(userDoc.exists()) {
+        const d = userDoc.data();
+        document.getElementById('followers').innerText = (d.followers || 0).toLocaleString();
+        document.getElementById('following').innerText = (d.following || 0).toLocaleString();
+        document.getElementById('visitors').innerText = (d.visitors || 0).toLocaleString();
+      }
+    } catch(e) { console.error("Load error:", e); }
+  }
+
+  // Check if current user follows this profile
+  async function checkFollowStatus() {
+    if (!currentUser || isOwnProfile || !profileUid) return;
+    try {
+      const followDoc = await getDoc(doc(db, "users", currentUser.uid, "following", profileUid));
+      const isFollowing = followDoc.exists();
+      const btn = document.getElementById('followBtn');
+      if (isFollowing) {
+        btn.textContent = "Following";
+        btn.className = "follow-btn show following";
+      } else {
+        btn.textContent = "Follow";
+        btn.className = "follow-btn show follow";
+      }
+    } catch(e) { console.error(e); }
+  }
+
+  window.toggleFollow = async () => {
+    if (!currentUser || isOwnProfile || !profileUid) return;
+    const btn = document.getElementById('followBtn');
+    btn.disabled = true;
+    try {
+      const followDoc = await getDoc(doc(db, "users", currentUser.uid, "following", profileUid));
+      const isFollowing = followDoc.exists();
+      
+      if (isFollowing) {
+        await deleteDoc(doc(db, "users", currentUser.uid, "following", profileUid));
+        await deleteDoc(doc(db, "users", profileUid, "followers", currentUser.uid));
+        await updateDoc(doc(db, "users", currentUser.uid), { following: increment(-1) });
+        await updateDoc(doc(db, "users", profileUid), { followers: increment(-1) });
+        btn.textContent = "Follow";
+        btn.className = "follow-btn show follow";
+        let cur = parseInt(document.getElementById('followers').innerText.replace(/,/g,'')) || 0;
+        document.getElementById('followers').innerText = Math.max(0, cur-1).toLocaleString();
+      } else {
+        await setDoc(doc(db, "users", currentUser.uid, "following", profileUid), { timestamp: Date.now() });
+        await setDoc(doc(db, "users", profileUid, "followers", currentUser.uid), { timestamp: Date.now() });
+        await updateDoc(doc(db, "users", currentUser.uid), { following: increment(1) });
+        await updateDoc(doc(db, "users", profileUid), { followers: increment(1) });
+        btn.textContent = "Following";
+        btn.className = "follow-btn show following";
+        let cur = parseInt(document.getElementById('followers').innerText.replace(/,/g,'')) || 0;
+        document.getElementById('followers').innerText = (cur+1).toLocaleString();
+      }
+    } catch(e) { showToast("Action failed", true); }
+    btn.disabled = false;
+  };
+
+  window.logoutUser = async () => { await signOut(auth); location.href = "sign-up.html"; };
+
+  // Setup file uploads
+  function setupFileUploads() {
+    if(!isOwnProfile) return;
+    
+    // Profile picture
+    const avatar = document.getElementById('avatar');
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/jpeg,image/png';
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+    avatar.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => { if(e.target.files[0]) uploadProfilePicture(e.target.files[0]); };
+    
+    // Cover photo
+    const coverInput = document.createElement('input');
+    coverInput.type = 'file';
+    coverInput.accept = 'image/jpeg,image/png';
+    coverInput.style.display = 'none';
+    document.body.appendChild(coverInput);
+    document.getElementById('editCoverBtn').onclick = () => coverInput.click();
+    coverInput.onchange = (e) => { if(e.target.files[0]) uploadCoverPhoto(e.target.files[0]); };
+    
+    // Edit name
+    document.getElementById('editNameIcon').style.display = 'inline-block';
+    document.getElementById('editNameIcon').onclick = () => openEditDialog('name', document.getElementById('displayName').innerText, 'Display Name');
+    
+    // Edit other fields
+    const fields = ['username', 'phone', 'dob', 'gender'];
+    fields.forEach(field => {
+      const row = document.querySelector(`.menu-row[data-field="${field}"]`);
+      if(row) {
+        row.style.cursor = 'pointer';
+        row.onclick = () => {
+          let currentVal = document.getElementById(`info${field.charAt(0).toUpperCase() + field.slice(1)}`).innerText;
+          if(currentVal === '—') currentVal = '';
+          if(field === 'gender') {
+            const val = prompt("Enter Gender (Male/Female/Other)", currentVal);
+            if(val) updateUserField('gender', val);
+          } else {
+            openEditDialog(field, currentVal, field.charAt(0).toUpperCase() + field.slice(1));
+          }
+        };
+      }
+    });
+  }
+
+  // Edit modal
+  function openEditDialog(field, currentValue, label) {
+    currentEditField = field;
+    document.getElementById('modalTitle').innerText = `Edit ${label}`;
+    document.getElementById('modalInput').value = currentValue;
+    document.getElementById('editModal').classList.add('active');
+  }
+  document.getElementById('modalCancel').onclick = () => document.getElementById('editModal').classList.remove('active');
+  document.getElementById('modalSave').onclick = async () => {
+    const newVal = document.getElementById('modalInput').value.trim();
+    if(!newVal) { showToast("Value cannot be empty"); return; }
+    document.getElementById('editModal').classList.remove('active');
+    await updateUserField(currentEditField, newVal);
+  };
+
+  // Main
+  onAuthStateChanged(auth, async (user) => {
+    if(!user) { location.href = "sign-up.html"; return; }
+    currentUser = user;
+    const statusDiv = document.getElementById('firebaseStatus');
+    statusDiv.innerHTML = '<i class="fas fa-circle"></i><span>Connected</span>';
+    
+    targetUid = profileUid || user.uid;
+    isOwnProfile = (targetUid === user.uid);
+    
+    if(!isOwnProfile) {
+      document.getElementById('followBtn').style.display = 'inline-block';
+      document.getElementById('menuCard').style.display = 'none';
+      await checkFollowStatus();
+    } else {
+      document.getElementById('followBtn').style.display = 'none';
+      document.getElementById('menuCard').style.display = 'block';
+    }
+    
+    await loadProfile(targetUid);
+    document.querySelectorAll('.spinner').forEach(s => s.style.display = 'none');
+    setupFileUploads();
+    
+    // Increment visitor
+    if(!isOwnProfile && profileUid) {
+      try {
+        await updateDoc(doc(db, "users", targetUid), { visitors: increment(1) });
+      } catch(e) { console.warn(e); }
+    }
+    
+    // Menu clicks
+    document.querySelectorAll('.menu-row[data-key]').forEach(row => {
+      row.onclick = () => {
+        const key = row.dataset.key;
+        const pages = { wallet:'wallet.html', invite:'invite.html', medal:'medal.html', svip:'vip.html', level:'level.html', store:'store.html' };
+        if(pages[key]) location.href = pages[key];
+        else showToast("Coming soon");
+      };
+    });
+    document.getElementById('logoutRow')?.addEventListener('click', () => logoutUser());
+  });
+</script>
+</body>
+</html>

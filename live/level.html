@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#f0faff; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh;}
+    .card {background:#fff; padding:25px; border-radius:20px; width:90%; max-width:400px; box-shadow:0 6px 16px rgba(0,0,0,0.15); text-align:center;}
+    h2 {color:#6c63ff;}
+    .progress {background:#eee; border-radius:20px; height:20px; width:100%; margin:20px 0;}
+    .progress-bar {background:#6c63ff; height:100%; border-radius:20px; width:50%;}
+    .level {font-size:22px; font-weight:bold; margin-top:10px;}
+  </style>
+</head>
+<body>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {apiKey:"AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",authDomain:"legentblog.firebaseapp.com",projectId:"legentblog",storageBucket:"legentblog.firebasestorage.app",messagingSenderId:"927860914641",appId:"1:927860914641:web:bcc32c938878fb485c08f0"};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+onAuthStateChanged(auth,(user)=>{if(!user)location.href="sign-up.html";});
+</script>
+  <div class="card">
+    <h2>My Level</h2>
+    <div class="progress"><div class="progress-bar"></div></div>
+    <div class="level">Lv. 50</div>
+  </div>
+</body>
+</html>

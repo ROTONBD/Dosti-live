@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Dosti Live - Voice Chat Room</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
+  <style>
+    .glass-effect {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .mic-circle {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+    .gift-button {
+      background: radial-gradient(circle, #ffeb3b 0%, #f44336 100%);
+      box-shadow: 0 0 15px rgba(244, 67, 54, 0.6);
+    }
+    @keyframes sonic-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 218, 243, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 218, 243, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 218, 243, 0); }
+    }
+    @keyframes gentle-breath {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    .speaking-active {
+      animation: sonic-pulse 2s infinite;
+      border-color: #00daf3 !important;
+    }
+    @keyframes slideUpBounce {
+      0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-message {
+      animation: slideUpBounce 0.4s ease-out both;
+    }
+    .messages-container::-webkit-scrollbar { width: 3px; }
+    .messages-container::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    .messages-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.4); border-radius: 10px; }
+    .message-bubble {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 8px 14px;
+      max-width: 85%;
+      word-wrap: break-word;
+    }
+    .own-message {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      margin-left: auto;
+    }
+    .other-message {
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .mic-on { background: #10b981; border-color: #34d399; }
+    .mic-off { background: rgba(255, 255, 255, 0.1); }
+  </style>
+</head>
+<body class="bg-black text-white font-sans antialiased overflow-hidden">
+
+<main class="relative h-screen w-full max-w-[450px] mx-auto bg-cover bg-center overflow-hidden flex flex-col" style="background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=2071&auto=format&fit=crop'); background-size: cover;">
+
+  <header class="p-4 flex justify-between items-start z-10">
+    <div class="flex items-center space-x-2 glass-effect rounded-full pr-4 pl-1 py-1">
+      <div class="w-10 h-10 rounded-full border-2 border-yellow-400 overflow-hidden">
+        <img id="hostAvatar" class="w-full h-full object-cover" src="">
+      </div>
+      <div>
+        <span id="hostName" class="text-xs font-bold">Room Host</span>
+        <div class="flex text-[10px] opacity-80 gap-2">
+          <span id="hostId"></span>
+          <span><i class="fas fa-eye"></i> <span id="viewerCount">0</span></span>
+        </div>
+      </div>
+    </div>
+    <button onclick="window.location.href='home.html'" class="p-2 bg-red-500 bg-opacity-40 rounded-full">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+    </button>
+  </header>
+
+  <div class="px-4">
+    <div class="flex items-center space-x-1 glass-effect w-fit rounded-lg px-2 py-1 text-xs">
+      <span class="text-yellow-400">🎙️</span>
+      <span id="roomStatus">Voice Chat</span>
+      <span class="text-green-400 text-[10px] ml-1" id="connectionStatus">● Live</span>
+    </div>
+  </div>
+
+  <div class="flex-grow flex flex-col items-center justify-start pt-6 overflow-y-auto pb-36">
+    <div class="mb-8 flex flex-col items-center">
+      <div class="relative">
+        <div class="w-28 h-28 rounded-full border-4 border-blue-400 overflow-hidden shadow-lg speaking-active">
+          <img id="hostBigAvatar" class="w-full h-full object-cover" src="">
+        </div>
+        <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-green-500 rounded-full p-1 border-2 border-white">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+        </div>
+      </div>
+      <span id="hostDisplayName" class="mt-2 text-sm font-medium">Room Host</span>
+      <button id="micToggleBtn" class="mt-2 px-4 py-1 rounded-full text-xs font-bold glass-effect">🎤 Mic On</button>
+    </div>
+
+    <div class="grid grid-cols-4 gap-x-4 gap-y-5 px-4" id="participantsGrid"></div>
+  </div>
+
+  <div class="absolute bottom-24 left-0 right-0 px-4 z-20 pointer-events-none">
+    <div id="messagesContainer" class="messages-container space-y-2 max-h-40 overflow-y-auto pointer-events-auto" style="scroll-behavior:smooth;"></div>
+  </div>
+
+  <footer class="p-3 glass-effect absolute bottom-0 left-0 right-0 z-30">
+    <div class="flex items-center gap-2">
+      <button id="localMicBtn" class="text-white/80 w-10 h-10 rounded-full mic-off flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+      </button>
+      <div class="flex-1 flex items-center gap-2 bg-black/40 rounded-full px-3 py-1 border border-white/20">
+        <input type="text" id="messageInput" placeholder="Type a message..." class="flex-1 bg-transparent text-white text-sm outline-none placeholder-white/50">
+        <button id="sendMsgBtn" class="text-blue-400"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg></button>
+      </div>
+      <button class="gift-button w-10 h-10 rounded-full flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M20 12v10H4V12h16zm2-4H2v2h20V8zm-8-6a4 4 0 00-8 0v2h8V2zm-2 2H10V2a2 2 0 014 0v2z"></path></svg>
+      </button>
+    </div>
+  </footer>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, push, onChildAdded, set, onValue, get, remove, update, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+    authDomain: "legentblog.firebaseapp.com",
+    databaseURL: "https://legentblog-default-rtdb.firebaseio.com",
+    projectId: "legentblog",
+    storageBucket: "legentblog.firebasestorage.app",
+    messagingSenderId: "927860914641",
+    appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+  };
+
+  const AGORA_APP_ID = "415c72b6cca9415ab5cede25c842d330";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const rtdb = getDatabase(app);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const roomId = urlParams.get('roomId');
+  const messagesRef = ref(rtdb, `rooms/${roomId}/messages`);
+  const participantsRef = ref(rtdb, `rooms/${roomId}/participants`);
+  
+  let currentUser = null;
+  let userInfo = { name: "Guest" };
+  let client = null;
+  let localTracks = null;
+  let isMicEnabled = false;
+  let isInChannel = false;
+  let isHost = false;
+
+  function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+  function showToast(msg) { const t = document.createElement('div'); t.className = 'fixed bottom-28 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded-full text-xs z-50 animate-message'; t.innerText = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2000); }
+
+  function addMessageToUI(msg) { const isOwn = msg.userId === currentUser?.uid; const div = document.createElement('div'); div.className = `flex ${isOwn ? 'justify-end' : 'justify-start'} animate-message`; div.innerHTML = `<div class="message-bubble ${isOwn ? 'own-message' : 'other-message'} max-w-[75%]"><div class="text-[10px] opacity-70 mb-1">${escapeHtml(msg.userName)}</div><div class="text-sm break-words">${escapeHtml(msg.text)}</div><div class="text-[9px] opacity-50 text-right mt-1">${new Date(msg.timestamp).toLocaleTimeString()}</div></div>`; document.getElementById('messagesContainer').appendChild(div); div.scrollIntoView({ behavior: 'smooth' }); }
+
+  async function sendMessage() { const text = document.getElementById('messageInput').value.trim(); if (!text || !currentUser) return; await push(messagesRef, { text, userId: currentUser.uid, userName: userInfo.name || "User", timestamp: Date.now() }); document.getElementById('messageInput').value = ''; }
+
+  function listenMessages() { onChildAdded(messagesRef, (s) => { if (s.val()) addMessageToUI(s.val()); }); }
+
+  function updateParticipantsGrid(participants) { const grid = document.getElementById('participantsGrid'); grid.innerHTML = ''; const list = participants ? Object.entries(participants) : []; list.forEach(([uid, data]) => { const div = document.createElement('div'); div.className = 'flex flex-col items-center'; div.innerHTML = `<div class="mic-circle w-12 h-12 rounded-full flex items-center justify-center ${data.micEnabled ? 'mic-on' : ''}"><svg class="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg></div><span class="text-[9px] mt-1 truncate max-w-[60px]">${escapeHtml(data.name)}</span>${data.isHost ? '<span class="text-[8px] text-yellow-400">👑</span>' : ''}</div>`; grid.appendChild(div); }); for (let i = list.length; i < 8; i++) { const empty = document.createElement('div'); empty.className = 'flex flex-col items-center opacity-40'; empty.innerHTML = `<div class="mic-circle w-12 h-12 rounded-full flex items-center justify-center"><svg class="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg></div><span class="text-[9px] mt-1">Empty</span>`; grid.appendChild(empty); } document.getElementById('viewerCount').innerText = list.length; }
+
+  function listenParticipants() { onValue(participantsRef, (s) => updateParticipantsGrid(s.val())); }
+
+  async function addSelfToParticipants() { if (!currentUser) return; await set(ref(rtdb, `rooms/${roomId}/participants/${currentUser.uid}`), { name: userInfo.name || "User", uid: currentUser.uid, joinedAt: Date.now(), micEnabled: isMicEnabled, isHost: isHost }); onDisconnect(ref(rtdb, `rooms/${roomId}/participants/${currentUser.uid}`)).remove(); }
+
+  async function updateMicStatus(enabled) { if (!currentUser) return; await set(ref(rtdb, `rooms/${roomId}/participants/${currentUser.uid}/micEnabled`), enabled); }
+
+  async function updateViewerCount() { try { const streamRef = ref(rtdb, `live_streams/${roomId}`); const snap = await get(streamRef); if(snap.exists()) { const pSnap = await get(participantsRef); const count = pSnap.exists() ? Object.keys(pSnap.val()).length : 0; await update(streamRef, { viewerCount: count }); } } catch(e) { console.warn(e); } }
+
+  async function joinVoiceChannel() { if (!currentUser) return; client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" }); try { await client.join(AGORA_APP_ID, roomId, null, currentUser.uid); localTracks = await AgoraRTC.createMicrophoneAudioTrack(); await client.publish([localTracks]); isMicEnabled = true; isInChannel = true; updateMicButtons(true); await updateMicStatus(true); client.on("user-published", async (user, mediaType) => { await client.subscribe(user, mediaType); if (mediaType === "audio") user.audioTrack.play(); }); showToast("✅ Connected to voice chat"); } catch(e) { console.error(e); showToast("❌ Failed to connect"); } }
+
+  async function toggleMicrophone() { if (!isInChannel || !localTracks) { showToast("Join voice chat first"); return; } if (isMicEnabled) { await localTracks.setEnabled(false); isMicEnabled = false; updateMicButtons(false); await updateMicStatus(false); showToast("🎤 Microphone muted"); } else { await localTracks.setEnabled(true); isMicEnabled = true; updateMicButtons(true); await updateMicStatus(true); showToast("🎙️ Microphone enabled"); } }
+
+  function updateMicButtons(enabled) { const btn = document.getElementById('localMicBtn'); const toggle = document.getElementById('micToggleBtn'); if (enabled) { btn.classList.add('mic-on'); btn.classList.remove('mic-off'); toggle.innerHTML = '🎤 Mic On'; } else { btn.classList.remove('mic-on'); btn.classList.add('mic-off'); toggle.innerHTML = '🔇 Mic Off'; } }
+
+  async function loadUserProfile(uid) { const snap = await get(ref(rtdb, `users/${uid}`)); if (snap.exists()) { userInfo.name = snap.val().name || snap.val().username || "User"; userInfo.photoURL = snap.val().photoURL || ""; } else { userInfo.name = currentUser?.displayName || "User"; } }
+
+  // Check if this user is the host (creator of the live stream)
+  async function checkAndRegisterHost() {
+    const streamRef = ref(rtdb, `live_streams/${roomId}`);
+    const snap = await get(streamRef);
+    if (snap.exists()) {
+      const streamData = snap.val();
+      if (streamData.hostId === currentUser?.uid) {
+        isHost = true;
+        document.getElementById('roomStatus').innerHTML = '🎙️ You are Hosting';
+        document.getElementById('hostName').innerText = streamData.hostName;
+        document.getElementById('hostDisplayName').innerText = streamData.hostName;
+        document.getElementById('hostId').innerText = `ID:${streamData.hostId.slice(0,8)}`;
+        if (streamData.hostAvatar) {
+          document.getElementById('hostAvatar').src = streamData.hostAvatar;
+          document.getElementById('hostBigAvatar').src = streamData.hostAvatar;
+        }
+      } else {
+        document.getElementById('hostName').innerText = streamData.hostName;
+        document.getElementById('hostDisplayName').innerText = streamData.hostName;
+        document.getElementById('hostId').innerText = `ID:${streamData.hostId.slice(0,8)}`;
+        if (streamData.hostAvatar) {
+          document.getElementById('hostAvatar').src = streamData.hostAvatar;
+          document.getElementById('hostBigAvatar').src = streamData.hostAvatar;
+        }
+      }
+    } else {
+      // If no live stream exists, this user is starting one
+      if (currentUser) {
+        isHost = true;
+        const userData = await get(ref(rtdb, `users/${currentUser.uid}`));
+        const userVal = userData.exists() ? userData.val() : {};
+        const newStream = {
+          hostId: currentUser.uid,
+          hostName: userVal.name || currentUser.displayName || "User",
+          hostAvatar: userVal.photoURL || "",
+          title: "Live stream",
+          startedAt: Date.now(),
+          viewerCount: 0,
+          roomId: roomId,
+          status: "live"
+        };
+        await set(streamRef, newStream);
+        onDisconnect(streamRef).remove();
+        document.getElementById('roomStatus').innerHTML = '🎙️ You are Hosting';
+        document.getElementById('hostName').innerText = newStream.hostName;
+        document.getElementById('hostDisplayName').innerText = newStream.hostName;
+        document.getElementById('hostId').innerText = `ID:${currentUser.uid.slice(0,8)}`;
+        if (newStream.hostAvatar) {
+          document.getElementById('hostAvatar').src = newStream.hostAvatar;
+          document.getElementById('hostBigAvatar').src = newStream.hostAvatar;
+        }
+      }
+    }
+  }
+
+  async function removeLiveStream() { if (isHost && roomId) { const streamRef = ref(rtdb, `live_streams/${roomId}`); await remove(streamRef); } }
+
+  async function initRoom() { await checkAndRegisterHost(); await joinVoiceChannel(); await addSelfToParticipants(); setInterval(updateViewerCount, 5000); }
+
+  onAuthStateChanged(auth, async (user) => { if (!user) { location.href = "sign-up.html"; return; } currentUser = user; await loadUserProfile(user.uid); listenMessages(); listenParticipants(); document.getElementById('sendMsgBtn').addEventListener('click', sendMessage); document.getElementById('messageInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); }); document.getElementById('localMicBtn').addEventListener('click', toggleMicrophone); document.getElementById('micToggleBtn').addEventListener('click', toggleMicrophone); await initRoom(); });
+
+  window.addEventListener('beforeunload', async () => { await removeLiveStream(); if (currentUser) { await remove(ref(rtdb, `rooms/${roomId}/participants/${currentUser.uid}`)); } if (localTracks) localTracks.close(); if (client) await client.leave(); });
+</script>
+</body>
+</html>

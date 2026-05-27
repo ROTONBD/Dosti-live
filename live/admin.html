@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Panel - Dosti Live</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#f0f2f5;--accent:#ffd54f;--primary:#111827;--muted:#8b8b95;--card:#fff;--danger:#ef4444;--success:#10b981;--warning:#f59e0b;--blue:#3b82f6;--radius:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--primary);font-size:14px}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea,#764ba2);padding:20px}
+.login-box{background:#fff;border-radius:24px;padding:32px 24px;width:100%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}
+.login-box h2{font-size:24px;margin-bottom:6px}
+.login-box p{color:var(--muted);font-size:13px;margin-bottom:24px}
+.login-box input{width:100%;padding:14px 16px;border:2px solid #e5e7eb;border-radius:14px;font-size:15px;margin-bottom:14px;outline:none;transition:.2s}
+.login-box input:focus{border-color:#667eea}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
+.login-error{color:var(--danger);font-size:13px;margin-top:10px;display:none}
+
+/* MAIN LAYOUT */
+.app{display:none;min-height:100vh}
+.header{background:linear-gradient(180deg,#1e1b4b,#312e81);padding:16px 18px;position:sticky;top:0;z-index:100}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:20px;font-weight:700;color:#fff}
+.admin-badge{background:var(--accent);color:#111;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.logout-btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer}
+
+/* TABS */
+.tabs{display:flex;gap:6px;padding:12px 18px;overflow-x:auto;background:#1e1b4b;padding-top:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);font-size:12px;font-weight:600;color:rgba(255,255,255,.6);cursor:pointer;white-space:nowrap;transition:.2s;border:none}
+.tab.active{background:var(--accent);color:#111}
+.tab i{margin-right:5px}
+
+/* CONTENT */
+.content{padding:16px;max-width:900px;margin:0 auto}
+.section{display:none}
+.section.active{display:block}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+.stat-card .stat-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;margin-bottom:10px}
+.stat-card .stat-num{font-size:24px;font-weight:800}
+.stat-card .stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+.icon-blue{background:#dbeafe;color:#3b82f6}
+.icon-green{background:#d1fae5;color:#10b981}
+.icon-red{background:#fee2e2;color:#ef4444}
+.icon-yellow{background:#fef3c7;color:#f59e0b}
+.icon-purple{background:#ede9fe;color:#8b5cf6}
+.icon-pink{background:#fce7f3;color:#ec4899}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.04);margin-bottom:14px}
+.card-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--blue)}
+
+/* SEARCH */
+.search-bar{display:flex;gap:10px;margin-bottom:16px}
+.search-bar input{flex:1;padding:12px 16px;border:2px solid #e5e7eb;border-radius:14px;font-size:14px;outline:none}
+.search-bar input:focus{border-color:var(--blue)}
+.search-bar button{padding:12px 18px;background:var(--blue);color:#fff;border:none;border-radius:14px;font-weight:600;cursor:pointer}
+
+/* USER LIST */
+.user-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid #f0f0f0;margin-bottom:10px;transition:.2s}
+.user-item:hover{background:#f9fafb}
+.user-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#4facfe,#00f2fe);display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;overflow:hidden;flex-shrink:0}
+.user-avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{flex:1;min-width:0}
+.user-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.user-meta{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{padding:6px 12px;border:none;border-radius:10px;font-size:11px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-blue{background:#dbeafe;color:#3b82f6}
+.btn-green{background:#d1fae5;color:#10b981}
+.btn-red{background:#fee2e2;color:#ef4444}
+.btn-yellow{background:#fef3c7;color:#92400e}
+.btn-purple{background:#ede9fe;color:#7c3aed}
+.badge-vip{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.badge-banned{background:#ef4444;color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.badge-online{width:8px;height:8px;background:#10b981;border-radius:50%;display:inline-block}
+
+/* LIVE LIST */
+.live-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid #f0f0f0;margin-bottom:10px;background:linear-gradient(135deg,#fef3c7,#fff)}
+.live-dot{width:10px;height:10px;background:var(--danger);border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* RECHARGE / PENDING */
+.pending-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:2px solid #fef3c7;margin-bottom:10px;background:#fffbeb}
+.pending-amount{font-size:18px;font-weight:800;color:#92400e}
+.pending-method{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;visibility:hidden;opacity:0;transition:.2s}
+.modal-overlay.active{visibility:visible;opacity:1}
+.modal-box{background:#fff;width:90%;max-width:360px;border-radius:24px;padding:24px;max-height:85vh;overflow-y:auto}
+.modal-box h3{font-size:18px;margin-bottom:16px;text-align:center}
+.modal-box label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;margin-top:12px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:4px}
+.modal-box input:focus,.modal-box select:focus{border-color:var(--blue)}
+.modal-btns{display:flex;gap:10px;margin-top:18px}
+.modal-btns button{flex:1;padding:12px;border:none;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer}
+.modal-save{background:var(--blue);color:#fff}
+.modal-cancel{background:#f3f4f6;color:#666}
+.modal-danger{background:var(--danger);color:#fff}
+
+/* USER DETAIL */
+.detail-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.detail-label{color:var(--muted);font-weight:600}
+.detail-value{font-weight:700;text-align:right;max-width:55%;word-break:break-all}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 22px;border-radius:40px;font-size:13px;font-weight:600;z-index:2000;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.toast.error{background:var(--danger)}
+.toast.success{background:var(--success)}
+
+/* ANNOUNCEMENT */
+.announce-item{padding:14px;border-radius:14px;border:1px solid #e5e7eb;margin-bottom:10px}
+.announce-title{font-weight:700;font-size:14px}
+.announce-time{font-size:11px;color:var(--muted);margin-top:4px}
+.announce-msg{font-size:13px;margin-top:6px;color:#444}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state i{font-size:40px;margin-bottom:12px;opacity:.4}
+.empty-state p{font-size:14px}
+
+@media(min-width:520px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-box">
+    <h2><i class="fas fa-shield-alt" style="color:#667eea"></i> Admin</h2>
+    <p>Dosti Live Admin Panel</p>
+    <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
+    <input type="password" id="loginPass" placeholder="Password">
+    <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <div class="login-error" id="loginError">Invalid username or password</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp">
+<header class="header">
+  <div class="header-row">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="header-title">Dosti Admin</span>
+      <span class="admin-badge"><i class="fas fa-crown"></i> Admin</span>
+    </div>
+    <button class="logout-btn" id="adminLogout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabBar">
+  <div class="tab active" data-tab="dashboard"><i class="fas fa-chart-pie"></i>Dashboard</div>
+  <div class="tab" data-tab="users"><i class="fas fa-users"></i>Users</div>
+  <div class="tab" data-tab="live"><i class="fas fa-broadcast-tower"></i>Live</div>
+  <div class="tab" data-tab="recharge"><i class="fas fa-diamond"></i>Recharge</div>
+  <div class="tab" data-tab="coins"><i class="fas fa-coins"></i>Give Coins</div>
+  <div class="tab" data-tab="ban"><i class="fas fa-ban"></i>Ban</div>
+  <div class="tab" data-tab="vip"><i class="fas fa-gem"></i>VIP</div>
+  <div class="tab" data-tab="announce"><i class="fas fa-bullhorn"></i>Announce</div>
+  <div class="tab" data-tab="reports"><i class="fas fa-flag"></i>Reports</div>
+  <div class="tab" data-tab="banners"><i class="fas fa-images"></i>Banners</div>
+  <div class="tab" data-tab="payments"><i class="fas fa-credit-card"></i>Payments</div>
+</div>
+
+<main class="content">
+
+<!-- DASHBOARD -->
+<div class="section active" id="sec-dashboard">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon icon-blue"><i class="fas fa-users"></i></div><div class="stat-num" id="totalUsers">0</div><div class="stat-label">Total Users</div></div>
+    <div class="stat-card"><div class="stat-icon icon-red"><i class="fas fa-broadcast-tower"></i></div><div class="stat-num" id="totalLive">0</div><div class="stat-label">Live Now</div></div>
+    <div class="stat-card"><div class="stat-icon icon-green"><i class="fas fa-user-check"></i></div><div class="stat-num" id="totalOnline">0</div><div class="stat-label">Online</div></div>
+    <div class="stat-card"><div class="stat-icon icon-yellow"><i class="fas fa-clock"></i></div><div class="stat-num" id="totalPending">0</div><div class="stat-label">Pending Recharge</div></div>
+    <div class="stat-card"><div class="stat-icon icon-purple"><i class="fas fa-gem"></i></div><div class="stat-num" id="totalVip">0</div><div class="stat-label">VIP Users</div></div>
+    <div class="stat-card"><div class="stat-icon icon-pink"><i class="fas fa-ban"></i></div><div class="stat-num" id="totalBanned">0</div><div class="stat-label">Banned</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="fas fa-history"></i> Live History Summary</div>
+    <div id="liveHistory">
+      <div class="empty-state"><i class="fas fa-chart-bar"></i><p>Loading live history...</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="fas fa-diamond"></i> Recent Pending Recharges</div>
+    <div id="recentPending">
+      <div class="empty-state"><i class="fas fa-hourglass-half"></i><p>Loading...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="section" id="sec-users">
+  <div class="search-bar">
+    <input type="text" id="userSearch" placeholder="Search by name, email, or ID...">
+    <button id="userSearchBtn"><i class="fas fa-search"></i></button>
+  </div>
+  <div id="usersList">
+    <div class="empty-state"><i class="fas fa-users"></i><p>Loading users...</p></div>
+  </div>
+</div>
+
+<!-- LIVE -->
+<div class="section" id="sec-live">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-broadcast-tower" style="color:var(--danger)"></i> Currently Live Streams</div>
+    <div id="liveList">
+      <div class="empty-state"><i class="fas fa-broadcast-tower"></i><p>Loading...</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-history"></i> All Users Live History</div>
+    <div id="allLiveHistory">
+      <div class="empty-state"><i class="fas fa-history"></i><p>Loading...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECHARGE (Pending Diamond Recharge) -->
+<div class="section" id="sec-recharge">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-hourglass-half" style="color:var(--warning)"></i> Pending Diamond Recharges</div>
+    <div id="pendingRecharges">
+      <div class="empty-state"><i class="fas fa-diamond"></i><p>Loading pending recharges...</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-check-circle" style="color:var(--success)"></i> Approved Recharges</div>
+    <div id="approvedRecharges">
+      <div class="empty-state"><i class="fas fa-check"></i><p>Loading...</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-times-circle" style="color:var(--danger)"></i> Rejected / Cancelled Recharges</div>
+    <div id="rejectedRecharges">
+      <div class="empty-state"><i class="fas fa-times-circle"></i><p>Loading...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- GIVE COINS -->
+<div class="section" id="sec-coins">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-coins" style="color:var(--warning)"></i> Give Coins to User</div>
+    <div class="search-bar">
+      <input type="text" id="coinUserSearch" placeholder="Search user by name or ID...">
+      <button id="coinSearchBtn"><i class="fas fa-search"></i></button>
+    </div>
+    <div id="coinUserList"></div>
+  </div>
+</div>
+
+<!-- BAN -->
+<div class="section" id="sec-ban">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-ban" style="color:var(--danger)"></i> Ban / Unban Users</div>
+    <div class="search-bar">
+      <input type="text" id="banUserSearch" placeholder="Search user to ban/unban...">
+      <button id="banSearchBtn"><i class="fas fa-search"></i></button>
+    </div>
+    <div id="banUserList"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-user-slash" style="color:var(--danger)"></i> Currently Banned Users</div>
+    <div id="bannedList">
+      <div class="empty-state"><i class="fas fa-user-slash"></i><p>Loading...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIP -->
+<div class="section" id="sec-vip">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-gem" style="color:#8b5cf6"></i> Manage VIP Status</div>
+    <div class="search-bar">
+      <input type="text" id="vipUserSearch" placeholder="Search user for VIP...">
+      <button id="vipSearchBtn"><i class="fas fa-search"></i></button>
+    </div>
+    <div id="vipUserList"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-crown" style="color:var(--warning)"></i> Current VIP Members</div>
+    <div id="vipMembersList">
+      <div class="empty-state"><i class="fas fa-gem"></i><p>Loading...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENTS -->
+<div class="section" id="sec-announce">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-bullhorn" style="color:var(--blue)"></i> Send Announcement</div>
+    <label style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px;display:block">Title</label>
+    <input type="text" id="announceTitle" placeholder="Announcement title..." style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;margin-bottom:10px;outline:none">
+    <label style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px;display:block">Message</label>
+    <textarea id="announceMsg" rows="4" placeholder="Write your announcement..." style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;resize:vertical"></textarea>
+    <button id="sendAnnounceBtn" style="margin-top:12px;padding:12px 24px;background:var(--blue);color:#fff;border:none;border-radius:14px;font-weight:700;cursor:pointer;width:100%"><i class="fas fa-paper-plane"></i> Send Announcement</button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-title"><i class="fas fa-list"></i> Previous Announcements</div>
+    <div id="announceList">
+      <div class="empty-state"><i class="fas fa-bullhorn"></i><p>No announcements yet</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="section" id="sec-reports">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-flag" style="color:var(--danger)"></i> User Reports</div>
+    <div id="reportsList">
+      <div class="empty-state"><i class="fas fa-flag"></i><p>Loading reports...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- BANNERS -->
+<div class="section" id="sec-banners">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-images" style="color:#8b5cf6"></i> Manage Home Page Banners</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Upload up to 5 banner images. These will appear as the sliding banner on the home page for all users.</p>
+    <div style="background:#f9fafb;border-radius:14px;padding:16px;margin-bottom:16px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Banner Title</label>
+      <input type="text" id="bannerTitle" placeholder="e.g., Weekly Party Star" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Subtitle (optional)</label>
+      <input type="text" id="bannerSubtitle" placeholder="e.g., Join now & win prizes!" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Link URL (optional)</label>
+      <input type="text" id="bannerLink" placeholder="e.g., ranking.html" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Banner Image *</label>
+      <input type="file" id="bannerFile" accept="image/*" style="margin-bottom:10px;font-size:13px">
+      <div id="bannerPreview" style="display:none;margin-bottom:10px;border-radius:12px;overflow:hidden;max-height:140px"><img id="bannerPreviewImg" style="width:100%;height:140px;object-fit:cover;display:block"></div>
+      <button id="uploadBannerBtn" style="width:100%;padding:12px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;border:none;border-radius:14px;font-weight:700;cursor:pointer;font-size:14px"><i class="fas fa-cloud-upload-alt"></i> Upload Banner</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-th-list"></i> Current Banners</div>
+    <div id="bannersList">
+      <div class="empty-state"><i class="fas fa-images"></i><p>Loading banners...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT METHODS -->
+<div class="section" id="sec-payments">
+  <div class="card">
+    <div class="card-title"><i class="fas fa-credit-card" style="color:var(--blue)"></i> Manage Payment Methods</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Add or remove payment methods that appear in the Diamond Store for users.</p>
+    <div style="background:#f9fafb;border-radius:14px;padding:16px;margin-bottom:16px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Method Name *</label>
+      <input type="text" id="pmName" placeholder="e.g., bKash, UPI, Bank Transfer" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Description</label>
+      <input type="text" id="pmDesc" placeholder="e.g., Mobile wallet, GPay/PhonePe" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Icon</label>
+      <select id="pmIcon" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+        <option value="fa-mobile-alt">📱 Mobile / UPI</option>
+        <option value="fa-wallet">👛 Wallet (bKash/Nagad/Rocket)</option>
+        <option value="fa-university">🏦 Bank Transfer</option>
+        <option value="fa-credit-card">💳 Credit/Debit Card</option>
+        <option value="fa-money-bill">💵 Cash</option>
+        <option value="fa-bitcoin">₿ Crypto</option>
+        <option value="fa-rocket">🚀 Rocket</option>
+      </select>
+      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">Color Theme</label>
+      <select id="pmColor" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;margin-bottom:10px">
+        <option value="#667eea,#764ba2">Purple (default)</option>
+        <option value="#e2136e,#c8175d">Pink (bKash)</option>
+        <option value="#f47920,#e85d04">Orange (Nagad)</option>
+        <option value="#8e44ad,#6c3483">Deep Purple (Rocket)</option>
+        <option value="#3b82f6,#2563eb">Blue (Bank)</option>
+        <option value="#10b981,#059669">Green (Card)</option>
+        <option value="#f59e0b,#d97706">Yellow/Gold</option>
+      </select>
+      <button id="addPaymentBtn" style="width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:14px;font-weight:700;cursor:pointer;font-size:14px"><i class="fas fa-plus"></i> Add Payment Method</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-list"></i> Active Payment Methods</div>
+    <div id="paymentMethodsList">
+      <div class="empty-state"><i class="fas fa-credit-card"></i><p>Loading payment methods...</p></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MODALS -->
+<!-- User Detail Modal -->
+<div class="modal-overlay" id="userDetailModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-user"></i> User Details</h3>
+    <div id="userDetailContent"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('userDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Give Coins Modal -->
+<div class="modal-overlay" id="giveCoinsModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-coins" style="color:var(--warning)"></i> Give Coins</h3>
+    <div id="coinTargetInfo" style="text-align:center;margin-bottom:12px"></div>
+    <label>Amount</label>
+    <input type="number" id="coinAmount" placeholder="Enter coin amount" min="1">
+    <label>Reason</label>
+    <input type="text" id="coinReason" placeholder="Reason (optional)">
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('giveCoinsModal')">Cancel</button>
+      <button class="modal-save" id="confirmGiveCoins"><i class="fas fa-coins"></i> Give</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIP Modal -->
+<div class="modal-overlay" id="vipModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-gem" style="color:#8b5cf6"></i> Set VIP</h3>
+    <div id="vipTargetInfo" style="text-align:center;margin-bottom:12px"></div>
+    <label>VIP Level</label>
+    <select id="vipLevel">
+      <option value="0">Remove VIP</option>
+      <option value="1">VIP 1</option>
+      <option value="2">VIP 2</option>
+      <option value="3">VIP 3 (SVIP)</option>
+    </select>
+    <label>Duration (days)</label>
+    <input type="number" id="vipDays" placeholder="30" min="1" value="30">
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('vipModal')">Cancel</button>
+      <button class="modal-save" id="confirmVip"><i class="fas fa-gem"></i> Set VIP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ban Modal -->
+<div class="modal-overlay" id="banModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-ban" style="color:var(--danger)"></i> Ban User</h3>
+    <div id="banTargetInfo" style="text-align:center;margin-bottom:12px"></div>
+    <label>Ban Reason</label>
+    <input type="text" id="banReason" placeholder="Enter reason...">
+    <label>Duration</label>
+    <select id="banDuration">
+      <option value="1">1 Day</option>
+      <option value="3">3 Days</option>
+      <option value="7">7 Days</option>
+      <option value="30">30 Days</option>
+      <option value="0">Permanent</option>
+    </select>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('banModal')">Cancel</button>
+      <button class="modal-danger" id="confirmBan"><i class="fas fa-ban"></i> Ban</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recharge Detail Modal -->
+<div class="modal-overlay" id="rechargeModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-diamond" style="color:var(--warning)"></i> Recharge Details</h3>
+    <div id="rechargeDetailContent"></div>
+    <div class="modal-btns" id="rechargeActions"></div>
+  </div>
+</div>
+
+<!-- Reject Recharge Modal -->
+<div class="modal-overlay" id="rejectRechargeModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-times-circle" style="color:var(--danger)"></i> Reject Recharge</h3>
+    <div id="rejectTargetInfo" style="text-align:center;margin-bottom:12px"></div>
+    <label>Rejection Reason *</label>
+    <textarea id="rejectReason" rows="3" placeholder="Enter reason for rejection..." style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;outline:none;resize:vertical"></textarea>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('rejectRechargeModal')">Cancel</button>
+      <button class="modal-danger" id="confirmReject"><i class="fas fa-times"></i> Reject Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, update, remove, onValue, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+  authDomain: "legentblog.firebaseapp.com",
+  databaseURL: "https://legentblog-default-rtdb.firebaseio.com",
+  projectId: "legentblog",
+  storageBucket: "legentblog.firebasestorage.app",
+  messagingSenderId: "927860914641",
+  appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const storage = getStorage(app);
+let allUsers = {};
+let currentActionUid = null;
+
+// ===== LOGIN =====
+const ADMIN_USER = "admin";
+const ADMIN_EMAIL = "roton@gmail.com";
+const ADMIN_PASS = "123456";
+
+document.getElementById('loginBtn').onclick = () => {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if ((u === ADMIN_USER || u === ADMIN_EMAIL) && p === ADMIN_PASS) {
+    sessionStorage.setItem('admin_logged', '1');
+    showApp();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+};
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('loginBtn').click(); });
+
+document.getElementById('adminLogout').onclick = () => {
+  sessionStorage.removeItem('admin_logged');
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+};
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  loadDashboard();
+  loadAllUsers();
+  listenLiveStreams();
+  loadPendingRecharges();
+  loadBannedUsers();
+  loadVipMembers();
+  loadAnnouncements();
+  loadReports();
+  loadBanners();
+  loadPaymentMethods();
+}
+
+if (sessionStorage.getItem('admin_logged') === '1') showApp();
+
+// ===== TOAST =====
+window.showToast = function(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2500);
+};
+
+// ===== TABS =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  };
+});
+
+// ===== MODAL HELPERS =====
+window.closeModal = function(id) { document.getElementById(id).classList.remove('active'); };
+window.openModal = function(id) { document.getElementById(id).classList.add('active'); };
+
+// ===== LOAD ALL USERS =====
+async function loadAllUsers() {
+  const snap = await get(ref(db, 'users'));
+  allUsers = snap.exists() ? snap.val() : {};
+  renderUserList(allUsers, 'usersList');
+}
+
+function renderUserList(users, containerId, actions = 'full') {
+  const c = document.getElementById(containerId);
+  const entries = Object.entries(users);
+  if (entries.length === 0) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No users found</p></div>';
+    return;
+  }
+  c.innerHTML = '';
+  entries.forEach(([uid, u]) => {
+    const isBanned = u.banned === true;
+    const isVip = u.vipLevel && u.vipLevel > 0;
+    const avatar = u.photoURL
+      ? `<img src="${u.photoURL}" alt="">`
+      : (u.name || 'U').substring(0,2).toUpperCase();
+
+    let actionBtns = '';
+    if (actions === 'full') {
+      actionBtns = `
+        <button class="btn-sm btn-blue" onclick="viewUser('${uid}')"><i class="fas fa-eye"></i></button>
+        <button class="btn-sm btn-yellow" onclick="openGiveCoins('${uid}')"><i class="fas fa-coins"></i></button>
+        ${isBanned
+          ? `<button class="btn-sm btn-green" onclick="unbanUser('${uid}')"><i class="fas fa-unlock"></i></button>`
+          : `<button class="btn-sm btn-red" onclick="openBanModal('${uid}')"><i class="fas fa-ban"></i></button>`
+        }`;
+    } else if (actions === 'coins') {
+      actionBtns = `<button class="btn-sm btn-yellow" onclick="openGiveCoins('${uid}')"><i class="fas fa-coins"></i> Give</button>`;
+    } else if (actions === 'ban') {
+      actionBtns = isBanned
+        ? `<button class="btn-sm btn-green" onclick="unbanUser('${uid}')"><i class="fas fa-unlock"></i> Unban</button>`
+        : `<button class="btn-sm btn-red" onclick="openBanModal('${uid}')"><i class="fas fa-ban"></i> Ban</button>`;
+    } else if (actions === 'vip') {
+      actionBtns = `<button class="btn-sm btn-purple" onclick="openVipModal('${uid}')"><i class="fas fa-gem"></i> VIP</button>`;
+    }
+
+    c.innerHTML += `
+      <div class="user-item">
+        <div class="user-avatar">${avatar}</div>
+        <div class="user-info">
+          <div class="user-name">
+            ${esc(u.name || 'Unknown')}
+            ${isVip ? '<span class="badge-vip">VIP'+u.vipLevel+'</span>' : ''}
+            ${isBanned ? '<span class="badge-banned">BANNED</span>' : ''}
+          </div>
+          <div class="user-meta">${esc(u.email || uid.substring(0,12))}</div>
+        </div>
+        <div class="user-actions">${actionBtns}</div>
+      </div>`;
+  });
+}
+
+function searchUsers(query, containerId, actions) {
+  const q = query.toLowerCase();
+  const filtered = {};
+  Object.entries(allUsers).forEach(([uid, u]) => {
+    if ((u.name || '').toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q) ||
+        uid.toLowerCase().includes(q) ||
+        (u.username || '').toLowerCase().includes(q)) {
+      filtered[uid] = u;
+    }
+  });
+  renderUserList(filtered, containerId, actions);
+}
+
+// Search events
+document.getElementById('userSearchBtn').onclick = () => searchUsers(document.getElementById('userSearch').value, 'usersList', 'full');
+document.getElementById('userSearch').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('userSearchBtn').click(); });
+document.getElementById('coinSearchBtn').onclick = () => searchUsers(document.getElementById('coinUserSearch').value, 'coinUserList', 'coins');
+document.getElementById('coinUserSearch').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('coinSearchBtn').click(); });
+document.getElementById('banSearchBtn').onclick = () => searchUsers(document.getElementById('banUserSearch').value, 'banUserList', 'ban');
+document.getElementById('banUserSearch').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('banSearchBtn').click(); });
+document.getElementById('vipSearchBtn').onclick = () => searchUsers(document.getElementById('vipUserSearch').value, 'vipUserList', 'vip');
+document.getElementById('vipUserSearch').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('vipSearchBtn').click(); });
+
+// ===== VIEW USER =====
+window.viewUser = async function(uid) {
+  const u = allUsers[uid] || {};
+  const liveHistRef = ref(db, `live_history/${uid}`);
+  const histSnap = await get(liveHistRef);
+  const history = histSnap.exists() ? histSnap.val() : {};
+  const totalStreams = Object.keys(history).length;
+  let totalMinutes = 0;
+  Object.values(history).forEach(h => { totalMinutes += (h.durationMin || 0); });
+
+  document.getElementById('userDetailContent').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">${esc(u.name || '—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Username</span><span class="detail-value">${esc(u.username || '—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">${esc(u.email || '—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">${esc(u.phone || '—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Gender</span><span class="detail-value">${esc(u.gender || '—')}</span></div>
+    <div class="detail-row"><span class="detail-label">DOB</span><span class="detail-value">${esc(u.dob || '—')}</span></div>
+    <div class="detail-row"><span class="detail-label">UID</span><span class="detail-value" style="font-size:11px">${uid}</span></div>
+    <div class="detail-row"><span class="detail-label">Coins</span><span class="detail-value" style="color:var(--warning);font-size:18px">${u.coins || 0}</span></div>
+    <div class="detail-row"><span class="detail-label">Diamonds</span><span class="detail-value" style="color:#8b5cf6;font-size:18px">💎 ${u.diamonds || 0}</span></div>
+    <div class="detail-row"><span class="detail-label">Level</span><span class="detail-value">Lv.${u.level || 1}</span></div>
+    <div class="detail-row"><span class="detail-label">VIP</span><span class="detail-value">${u.vipLevel ? 'VIP '+u.vipLevel : 'None'}</span></div>
+    <div class="detail-row"><span class="detail-label">Banned</span><span class="detail-value" style="color:${u.banned?'var(--danger)':'var(--success)'}">${u.banned ? 'YES — '+esc(u.banReason||'') : 'No'}</span></div>
+    <div class="detail-row"><span class="detail-label">Total Streams</span><span class="detail-value">${totalStreams}</span></div>
+    <div class="detail-row"><span class="detail-label">Total Live Time</span><span class="detail-value">${totalMinutes} min</span></div>
+    <div class="detail-row"><span class="detail-label">Joined</span><span class="detail-value">${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</span></div>
+  `;
+  openModal('userDetailModal');
+};
+
+// ===== GIVE COINS =====
+window.openGiveCoins = function(uid) {
+  currentActionUid = uid;
+  const u = allUsers[uid] || {};
+  document.getElementById('coinTargetInfo').innerHTML = `<strong>${esc(u.name||'User')}</strong><br><span style="color:var(--muted);font-size:12px">Current coins: ${u.coins||0}</span>`;
+  document.getElementById('coinAmount').value = '';
+  document.getElementById('coinReason').value = '';
+  openModal('giveCoinsModal');
+};
+
+document.getElementById('confirmGiveCoins').onclick = async () => {
+  const amount = parseInt(document.getElementById('coinAmount').value);
+  if (!amount || amount < 1) { showToast('Enter valid amount', 'error'); return; }
+  const reason = document.getElementById('coinReason').value.trim() || 'Admin gift';
+  try {
+    const userRef = ref(db, `users/${currentActionUid}`);
+    const snap = await get(userRef);
+    const current = snap.exists() ? (snap.val().coins || 0) : 0;
+    await update(userRef, { coins: current + amount });
+
+    // Log the transaction
+    await push(ref(db, `coin_transactions/${currentActionUid}`), {
+      amount, reason, type: 'admin_gift', timestamp: Date.now(), by: 'admin'
+    });
+
+    allUsers[currentActionUid] = { ...allUsers[currentActionUid], coins: current + amount };
+    closeModal('giveCoinsModal');
+    showToast(`${amount} coins given!`, 'success');
+  } catch(e) { showToast('Failed: ' + e.message, 'error'); }
+};
+
+// ===== BAN / UNBAN =====
+window.openBanModal = function(uid) {
+  currentActionUid = uid;
+  const u = allUsers[uid] || {};
+  document.getElementById('banTargetInfo').innerHTML = `<strong>${esc(u.name||'User')}</strong>`;
+  document.getElementById('banReason').value = '';
+  openModal('banModal');
+};
+
+document.getElementById('confirmBan').onclick = async () => {
+  const reason = document.getElementById('banReason').value.trim() || 'Violation';
+  const duration = parseInt(document.getElementById('banDuration').value);
+  try {
+    const banData = { banned: true, banReason: reason, bannedAt: Date.now() };
+    if (duration > 0) banData.banExpiry = Date.now() + (duration * 86400000);
+    else banData.banExpiry = 0; // permanent
+    await update(ref(db, `users/${currentActionUid}`), banData);
+    allUsers[currentActionUid] = { ...allUsers[currentActionUid], ...banData };
+    closeModal('banModal');
+    showToast('User banned!', 'success');
+    loadBannedUsers();
+  } catch(e) { showToast('Failed: ' + e.message, 'error'); }
+};
+
+window.unbanUser = async function(uid) {
+  if (!confirm('Unban this user?')) return;
+  try {
+    await update(ref(db, `users/${uid}`), { banned: false, banReason: '', banExpiry: 0 });
+    allUsers[uid] = { ...allUsers[uid], banned: false, banReason: '', banExpiry: 0 };
+    showToast('User unbanned!', 'success');
+    loadBannedUsers();
+    renderUserList(allUsers, 'usersList');
+  } catch(e) { showToast('Failed', 'error'); }
+};
+
+async function loadBannedUsers() {
+  const snap = await get(ref(db, 'users'));
+  const users = snap.exists() ? snap.val() : {};
+  const banned = {};
+  Object.entries(users).forEach(([uid, u]) => { if (u.banned) banned[uid] = u; });
+  const c = document.getElementById('bannedList');
+  if (Object.keys(banned).length === 0) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle" style="color:var(--success)"></i><p>No banned users</p></div>';
+    return;
+  }
+  renderUserList(banned, 'bannedList', 'ban');
+  document.getElementById('totalBanned').textContent = Object.keys(banned).length;
+}
+
+// ===== VIP =====
+window.openVipModal = function(uid) {
+  currentActionUid = uid;
+  const u = allUsers[uid] || {};
+  document.getElementById('vipTargetInfo').innerHTML = `<strong>${esc(u.name||'User')}</strong><br><span style="color:var(--muted);font-size:12px">Current: ${u.vipLevel ? 'VIP '+u.vipLevel : 'None'}</span>`;
+  document.getElementById('vipLevel').value = u.vipLevel || '0';
+  openModal('vipModal');
+};
+
+document.getElementById('confirmVip').onclick = async () => {
+  const level = parseInt(document.getElementById('vipLevel').value);
+  const days = parseInt(document.getElementById('vipDays').value) || 30;
+  try {
+    const vipData = { vipLevel: level };
+    if (level > 0) { vipData.vipExpiry = Date.now() + (days * 86400000); vipData.vipStarted = Date.now(); }
+    else { vipData.vipExpiry = 0; }
+    await update(ref(db, `users/${currentActionUid}`), vipData);
+    allUsers[currentActionUid] = { ...allUsers[currentActionUid], ...vipData };
+    closeModal('vipModal');
+    showToast(level > 0 ? `VIP ${level} set for ${days} days!` : 'VIP removed!', 'success');
+    loadVipMembers();
+  } catch(e) { showToast('Failed', 'error'); }
+};
+
+async function loadVipMembers() {
+  const snap = await get(ref(db, 'users'));
+  const users = snap.exists() ? snap.val() : {};
+  const vips = {};
+  let count = 0;
+  Object.entries(users).forEach(([uid, u]) => { if (u.vipLevel && u.vipLevel > 0) { vips[uid] = u; count++; } });
+  document.getElementById('totalVip').textContent = count;
+  const c = document.getElementById('vipMembersList');
+  if (count === 0) { c.innerHTML = '<div class="empty-state"><i class="fas fa-gem"></i><p>No VIP members</p></div>'; return; }
+  c.innerHTML = '';
+  Object.entries(vips).forEach(([uid, u]) => {
+    const expiry = u.vipExpiry ? new Date(u.vipExpiry).toLocaleDateString() : '—';
+    c.innerHTML += `
+      <div class="user-item">
+        <div class="user-avatar">${u.photoURL ? `<img src="${u.photoURL}">` : (u.name||'U').substring(0,2).toUpperCase()}</div>
+        <div class="user-info">
+          <div class="user-name">${esc(u.name||'User')} <span class="badge-vip">VIP${u.vipLevel}</span></div>
+          <div class="user-meta">Expires: ${expiry}</div>
+        </div>
+        <div class="user-actions">
+          <button class="btn-sm btn-purple" onclick="openVipModal('${uid}')"><i class="fas fa-edit"></i></button>
+        </div>
+      </div>`;
+  });
+}
+
+// ===== LIVE STREAMS =====
+function listenLiveStreams() {
+  onValue(ref(db, 'live_streams'), (snap) => {
+    const streams = snap.exists() ? snap.val() : {};
+    const entries = Object.entries(streams);
+    document.getElementById('totalLive').textContent = entries.length;
+    const c = document.getElementById('liveList');
+    if (entries.length === 0) {
+      c.innerHTML = '<div class="empty-state"><i class="fas fa-broadcast-tower"></i><p>No one is live right now</p></div>';
+      return;
+    }
+    c.innerHTML = '';
+    entries.forEach(([rid, s]) => {
+      const mins = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 60000) : 0;
+      c.innerHTML += `
+        <div class="live-item">
+          <div class="live-dot"></div>
+          <div class="user-avatar" style="width:38px;height:38px;flex-shrink:0;font-size:13px">${s.hostAvatar ? `<img src="${s.hostAvatar}">` : (s.hostName||'U').substring(0,2).toUpperCase()}</div>
+          <div class="user-info">
+            <div class="user-name">${esc(s.hostName || 'User')}</div>
+            <div class="user-meta"><i class="fas fa-clock"></i> ${mins} min · <i class="fas fa-eye"></i> ${s.viewerCount||0} viewers</div>
+          </div>
+          <button class="btn-sm btn-red" onclick="endStream('${rid}')"><i class="fas fa-stop"></i> End</button>
+        </div>`;
+    });
+  });
+}
+
+window.endStream = async function(rid) {
+  if (!confirm('End this live stream?')) return;
+  try {
+    // Save to history first
+    const snap = await get(ref(db, `live_streams/${rid}`));
+    if (snap.exists()) {
+      const s = snap.val();
+      const duration = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 60000) : 0;
+      await push(ref(db, `live_history/${s.hostId}`), {
+        roomId: rid, startedAt: s.startedAt, endedAt: Date.now(),
+        durationMin: duration, viewerCount: s.viewerCount || 0,
+        endedBy: 'admin'
+      });
+    }
+    await remove(ref(db, `live_streams/${rid}`));
+    showToast('Stream ended!', 'success');
+  } catch(e) { showToast('Failed', 'error'); }
+};
+
+// ===== LIVE HISTORY =====
+async function loadLiveHistory() {
+  const snap = await get(ref(db, 'live_history'));
+  const data = snap.exists() ? snap.val() : {};
+  const c = document.getElementById('allLiveHistory');
+  const dc = document.getElementById('liveHistory');
+
+  let allHistory = [];
+  let totalUsersLive = 0;
+  let totalMins = 0;
+
+  Object.entries(data).forEach(([uid, sessions]) => {
+    totalUsersLive++;
+    Object.values(sessions).forEach(s => {
+      totalMins += (s.durationMin || 0);
+      allHistory.push({ ...s, uid });
+    });
+  });
+
+  allHistory.sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
+
+  // Dashboard summary
+  dc.innerHTML = `
+    <div style="display:flex;gap:20px;flex-wrap:wrap;padding:8px 0">
+      <div><span style="font-size:22px;font-weight:800">${totalUsersLive}</span><br><span style="font-size:12px;color:var(--muted)">Users went live</span></div>
+      <div><span style="font-size:22px;font-weight:800">${allHistory.length}</span><br><span style="font-size:12px;color:var(--muted)">Total sessions</span></div>
+      <div><span style="font-size:22px;font-weight:800">${totalMins}</span><br><span style="font-size:12px;color:var(--muted)">Total minutes</span></div>
+    </div>`;
+
+  // Full list
+  if (allHistory.length === 0) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><p>No live history</p></div>';
+    return;
+  }
+  c.innerHTML = '';
+  allHistory.slice(0, 50).forEach(h => {
+    const userName = allUsers[h.uid] ? (allUsers[h.uid].name || 'User') : h.uid.substring(0,8);
+    c.innerHTML += `
+      <div class="user-item">
+        <div style="width:36px;height:36px;border-radius:12px;background:#fee2e2;display:grid;place-items:center;flex-shrink:0"><i class="fas fa-broadcast-tower" style="color:var(--danger);font-size:14px"></i></div>
+        <div class="user-info">
+          <div class="user-name">${esc(userName)}</div>
+          <div class="user-meta"><i class="fas fa-clock"></i> ${h.durationMin||0} min · ${h.endedAt ? new Date(h.endedAt).toLocaleString() : '—'} ${h.endedBy==='admin' ? '· <span style="color:var(--danger)">Ended by admin</span>' : ''}</div>
+        </div>
+        <div style="font-weight:700;color:var(--muted);font-size:12px"><i class="fas fa-eye"></i> ${h.viewerCount||0}</div>
+      </div>`;
+  });
+}
+
+// ===== RECHARGE (PENDING) =====
+async function loadPendingRecharges() {
+  const snap = await get(ref(db, 'recharges'));
+  const data = snap.exists() ? snap.val() : {};
+
+  let pending = [];
+  let approved = [];
+  let rejected = [];
+  Object.entries(data).forEach(([rid, r]) => {
+    if (r.status === 'pending') pending.push({ id: rid, ...r });
+    else if (r.status === 'approved') approved.push({ id: rid, ...r });
+    else if (r.status === 'rejected') rejected.push({ id: rid, ...r });
+  });
+
+  document.getElementById('totalPending').textContent = pending.length;
+
+  // Pending list
+  const pc = document.getElementById('pendingRecharges');
+  const rpc = document.getElementById('recentPending');
+  if (pending.length === 0) {
+    pc.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle" style="color:var(--success)"></i><p>No pending recharges</p></div>';
+    rpc.innerHTML = '<div class="empty-state"><p>All clear!</p></div>';
+  } else {
+    pc.innerHTML = '';
+    rpc.innerHTML = '';
+    pending.sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+    pending.forEach((r, i) => {
+      const userName = allUsers[r.uid] ? (allUsers[r.uid].name||'User') : (r.uid||'').substring(0,8);
+      const methodIcon = getPaymentIcon(r.paymentMethod);
+      const html = `
+        <div class="pending-item">
+          <div style="flex-shrink:0;text-align:center">
+            <div class="pending-amount">💎 ${r.diamonds||0}</div>
+            <div class="pending-method">${methodIcon} ${esc(r.paymentMethod||'Unknown')}</div>
+          </div>
+          <div class="user-info" style="flex:1">
+            <div class="user-name">${esc(userName)}</div>
+            <div class="user-meta">₹${r.amount||0} · ${r.timestamp ? new Date(r.timestamp).toLocaleString() : '—'}</div>
+            ${r.transactionId ? `<div class="user-meta" style="font-size:11px">TxID: ${esc(r.transactionId)}</div>` : ''}
+          </div>
+          <div class="user-actions" style="flex-direction:column;gap:4px">
+            <button class="btn-sm btn-green" onclick="approveRecharge('${r.id}','${r.uid}',${r.diamonds||0})"><i class="fas fa-check"></i> Approve</button>
+            <button class="btn-sm btn-red" onclick="openRejectModal('${r.id}','${esc(userName)}')"><i class="fas fa-times"></i> Reject</button>
+            <button class="btn-sm btn-blue" onclick="viewRechargeDetail('${r.id}')"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>`;
+      pc.innerHTML += html;
+      if (i < 3) rpc.innerHTML += html;
+    });
+  }
+
+  // Approved list
+  const ac = document.getElementById('approvedRecharges');
+  if (approved.length === 0) {
+    ac.innerHTML = '<div class="empty-state"><p>No approved recharges yet</p></div>';
+  } else {
+    ac.innerHTML = '';
+    approved.sort((a,b) => (b.approvedAt||0) - (a.approvedAt||0));
+    approved.slice(0, 30).forEach(r => {
+      const userName = allUsers[r.uid] ? (allUsers[r.uid].name||'User') : (r.uid||'').substring(0,8);
+      ac.innerHTML += `
+        <div class="user-item" style="background:#f0fdf4">
+          <div style="flex-shrink:0;text-align:center">
+            <div style="font-weight:800;color:var(--success)">💎 ${r.diamonds||0}</div>
+            <div class="pending-method">${getPaymentIcon(r.paymentMethod)} ${esc(r.paymentMethod||'')}</div>
+          </div>
+          <div class="user-info">
+            <div class="user-name">${esc(userName)}</div>
+            <div class="user-meta">₹${r.amount||0} · Approved: ${r.approvedAt ? new Date(r.approvedAt).toLocaleString() : '—'}</div>
+          </div>
+          <div style="color:var(--success);font-weight:700"><i class="fas fa-check-circle"></i></div>
+        </div>`;
+    });
+  }
+
+  // Rejected list
+  const rc = document.getElementById('rejectedRecharges');
+  if (rejected.length === 0) {
+    rc.innerHTML = '<div class="empty-state"><p>No rejected recharges</p></div>';
+  } else {
+    rc.innerHTML = '';
+    rejected.sort((a,b) => (b.rejectedAt||0) - (a.rejectedAt||0));
+    rejected.slice(0, 30).forEach(r => {
+      const userName = allUsers[r.uid] ? (allUsers[r.uid].name||'User') : (r.uid||'').substring(0,8);
+      rc.innerHTML += `
+        <div class="user-item" style="background:#fef2f2;border-color:#fee2e2">
+          <div style="flex-shrink:0;text-align:center">
+            <div style="font-weight:800;color:var(--danger)">💎 ${r.diamonds||0}</div>
+            <div class="pending-method">${getPaymentIcon(r.paymentMethod)} ${esc(r.paymentMethod||'')}</div>
+          </div>
+          <div class="user-info">
+            <div class="user-name">${esc(userName)}</div>
+            <div class="user-meta">₹${r.amount||0} · TxID: ${esc(r.transactionId||'—')}</div>
+            <div class="user-meta" style="color:var(--danger)"><i class="fas fa-exclamation-circle"></i> ${esc(r.rejectReason||'No reason')}</div>
+            <div class="user-meta">Rejected: ${r.rejectedAt ? new Date(r.rejectedAt).toLocaleString() : '—'}</div>
+          </div>
+          <div style="color:var(--danger);font-weight:700"><i class="fas fa-times-circle"></i></div>
+        </div>`;
+    });
+  }
+}
+
+function getPaymentIcon(method) {
+  if (!method) return '<i class="fas fa-credit-card"></i>';
+  const m = method.toLowerCase();
+  if (m.includes('upi') || m.includes('gpay') || m.includes('phonepe') || m.includes('paytm')) return '<i class="fas fa-mobile-alt"></i>';
+  if (m.includes('bank') || m.includes('neft') || m.includes('imps')) return '<i class="fas fa-university"></i>';
+  if (m.includes('card') || m.includes('visa') || m.includes('master')) return '<i class="fas fa-credit-card"></i>';
+  if (m.includes('bkash') || m.includes('nagad') || m.includes('rocket')) return '<i class="fas fa-wallet"></i>';
+  return '<i class="fas fa-money-bill"></i>';
+}
+
+window.approveRecharge = async function(rid, uid, diamonds) {
+  if (!confirm(`Approve ${diamonds} diamonds for this user?`)) return;
+  try {
+    await update(ref(db, `recharges/${rid}`), { status: 'approved', approvedAt: Date.now(), approvedBy: 'admin' });
+    // Add diamonds to user
+    const userSnap = await get(ref(db, `users/${uid}`));
+    const currentDiamonds = userSnap.exists() ? (userSnap.val().diamonds || 0) : 0;
+    await update(ref(db, `users/${uid}`), { diamonds: currentDiamonds + diamonds });
+    showToast(`${diamonds} diamonds approved & added!`, 'success');
+    loadPendingRecharges();
+    loadAllUsers();
+  } catch(e) { showToast('Failed: ' + e.message, 'error'); }
+};
+
+// Reject with reason
+let rejectTargetId = null;
+window.openRejectModal = function(rid, userName) {
+  rejectTargetId = rid;
+  document.getElementById('rejectTargetInfo').innerHTML = `<strong>Order for: ${userName}</strong>`;
+  document.getElementById('rejectReason').value = '';
+  openModal('rejectRechargeModal');
+};
+
+document.getElementById('confirmReject').onclick = async () => {
+  const reason = document.getElementById('rejectReason').value.trim();
+  if (!reason) { showToast('Please enter rejection reason', 'error'); return; }
+  try {
+    await update(ref(db, `recharges/${rejectTargetId}`), {
+      status: 'rejected',
+      rejectedAt: Date.now(),
+      rejectedBy: 'admin',
+      rejectReason: reason
+    });
+    closeModal('rejectRechargeModal');
+    showToast('Recharge rejected', 'success');
+    loadPendingRecharges();
+  } catch(e) { showToast('Failed: ' + e.message, 'error'); }
+};
+
+// View recharge detail
+window.viewRechargeDetail = async function(rid) {
+  const snap = await get(ref(db, `recharges/${rid}`));
+  if (!snap.exists()) { showToast('Order not found', 'error'); return; }
+  const r = snap.val();
+  const userName = allUsers[r.uid] ? (allUsers[r.uid].name||'User') : (r.uid||'').substring(0,8);
+  document.getElementById('rechargeDetailContent').innerHTML = `
+    <div class="detail-row"><span class="detail-label">User</span><span class="detail-value">${esc(userName)}</span></div>
+    <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">${esc(r.userEmail||'—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Diamonds</span><span class="detail-value" style="color:#8b5cf6;font-size:18px">💎 ${r.diamonds||0}</span></div>
+    <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value" style="font-size:18px">₹${r.amount||0}</span></div>
+    <div class="detail-row"><span class="detail-label">Payment Method</span><span class="detail-value">${esc(r.paymentMethod||'—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Transaction ID</span><span class="detail-value" style="color:var(--blue)">${esc(r.transactionId||'—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Payment Account</span><span class="detail-value">${esc(r.paymentAccount||'—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value">${esc(r.notes||'—')}</span></div>
+    <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value" style="color:${r.status==='pending'?'var(--warning)':r.status==='approved'?'var(--success)':'var(--danger)'}; font-weight:800; text-transform:uppercase">${r.status}</span></div>
+    <div class="detail-row"><span class="detail-label">Order Time</span><span class="detail-value">${r.timestamp ? new Date(r.timestamp).toLocaleString() : '—'}</span></div>
+    ${r.rejectReason ? `<div class="detail-row"><span class="detail-label">Reject Reason</span><span class="detail-value" style="color:var(--danger)">${esc(r.rejectReason)}</span></div>` : ''}
+  `;
+  let actionBtns = `<button class="modal-cancel" onclick="closeModal('rechargeModal')">Close</button>`;
+  if (r.status === 'pending') {
+    actionBtns += `<button class="modal-save" onclick="approveRecharge('${rid}','${r.uid}',${r.diamonds||0});closeModal('rechargeModal')"><i class="fas fa-check"></i> Approve</button>`;
+  }
+  document.getElementById('rechargeActions').innerHTML = actionBtns;
+  openModal('rechargeModal');
+};
+
+window.rejectRecharge = async function(rid) {
+  window.openRejectModal(rid, 'User');
+};
+
+// ===== ANNOUNCEMENTS =====
+document.getElementById('sendAnnounceBtn').onclick = async () => {
+  const title = document.getElementById('announceTitle').value.trim();
+  const msg = document.getElementById('announceMsg').value.trim();
+  if (!title || !msg) { showToast('Fill in title and message', 'error'); return; }
+  try {
+    await push(ref(db, 'announcements'), {
+      title, message: msg, timestamp: Date.now(), by: 'admin'
+    });
+    document.getElementById('announceTitle').value = '';
+    document.getElementById('announceMsg').value = '';
+    showToast('Announcement sent!', 'success');
+    loadAnnouncements();
+  } catch(e) { showToast('Failed', 'error'); }
+};
+
+async function loadAnnouncements() {
+  const snap = await get(ref(db, 'announcements'));
+  const data = snap.exists() ? snap.val() : {};
+  const c = document.getElementById('announceList');
+  const entries = Object.entries(data).sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0));
+  if (entries.length === 0) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-bullhorn"></i><p>No announcements yet</p></div>';
+    return;
+  }
+  c.innerHTML = '';
+  entries.forEach(([aid, a]) => {
+    c.innerHTML += `
+      <div class="announce-item">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div class="announce-title"><i class="fas fa-bullhorn" style="color:var(--blue);margin-right:6px"></i>${esc(a.title)}</div>
+          <button class="btn-sm btn-red" onclick="deleteAnnounce('${aid}')" style="flex-shrink:0"><i class="fas fa-trash"></i></button>
+        </div>
+        <div class="announce-time"><i class="fas fa-clock"></i> ${a.timestamp ? new Date(a.timestamp).toLocaleString() : '—'}</div>
+        <div class="announce-msg">${esc(a.message)}</div>
+      </div>`;
+  });
+}
+
+window.deleteAnnounce = async function(aid) {
+  if (!confirm('Delete this announcement?')) return;
+  await remove(ref(db, `announcements/${aid}`));
+  showToast('Deleted', 'success');
+  loadAnnouncements();
+};
+
+// ===== REPORTS =====
+async function loadReports() {
+  const snap = await get(ref(db, 'reports'));
+  const data = snap.exists() ? snap.val() : {};
+  const c = document.getElementById('reportsList');
+  const entries = Object.entries(data).sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0));
+  if (entries.length === 0) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-flag"></i><p>No reports</p></div>';
+    return;
+  }
+  c.innerHTML = '';
+  entries.forEach(([rid, r]) => {
+    const reporterName = allUsers[r.reporterUid] ? (allUsers[r.reporterUid].name||'User') : 'Unknown';
+    const reportedName = allUsers[r.reportedUid] ? (allUsers[r.reportedUid].name||'User') : 'Unknown';
+    c.innerHTML += `
+      <div class="user-item" style="border-color:#fee2e2">
+        <div style="flex-shrink:0"><i class="fas fa-flag" style="color:var(--danger);font-size:18px"></i></div>
+        <div class="user-info">
+          <div class="user-name">${esc(reportedName)} <span style="font-weight:400;color:var(--muted);font-size:12px">reported by ${esc(reporterName)}</span></div>
+          <div class="user-meta"><strong>Reason:</strong> ${esc(r.reason||'—')}</div>
+          <div class="user-meta">${r.timestamp ? new Date(r.timestamp).toLocaleString() : '—'}</div>
+        </div>
+        <div class="user-actions">
+          <button class="btn-sm btn-red" onclick="openBanModal('${r.reportedUid}')"><i class="fas fa-ban"></i></button>
+          <button class="btn-sm btn-blue" onclick="viewUser('${r.reportedUid}')"><i class="fas fa-eye"></i></button>
+          <button class="btn-sm" style="background:#f3f4f6" onclick="dismissReport('${rid}')"><i class="fas fa-times"></i></button>
+        </div>
+      </div>`;
+  });
+}
+
+window.dismissReport = async function(rid) {
+  if (!confirm('Dismiss this report?')) return;
+  await remove(ref(db, `reports/${rid}`));
+  showToast('Report dismissed', 'success');
+  loadReports();
+};
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  const snap = await get(ref(db, 'users'));
+  const users = snap.exists() ? snap.val() : {};
+  document.getElementById('totalUsers').textContent = Object.keys(users).length;
+
+  let online = 0;
+  Object.values(users).forEach(u => { if (u.online) online++; });
+  document.getElementById('totalOnline').textContent = online;
+
+  await loadLiveHistory();
+}
+
+// ===== ESCAPE HTML =====
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== BANNERS MANAGEMENT =====
+const bannerApiUrl = '/api/banners';
+const allowedBannerTypes = ['image/jpeg', 'image/png', 'image/webp'];
+const maxBannerSize = 4 * 1024 * 1024;
+let bannerPreviewFile = null;
+
+document.getElementById('bannerFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!allowedBannerTypes.includes(file.type)) {
+    showToast('Only JPG, PNG, and WEBP images are allowed', 'error');
+    e.target.value = '';
+    bannerPreviewFile = null;
+    document.getElementById('bannerPreview').style.display = 'none';
+    return;
+  }
+
+  if (file.size > maxBannerSize) {
+    showToast('Image must be less than 4MB', 'error');
+    e.target.value = '';
+    bannerPreviewFile = null;
+    document.getElementById('bannerPreview').style.display = 'none';
+    return;
+  }
+
+  bannerPreviewFile = file;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('bannerPreviewImg').src = ev.target.result;
+    document.getElementById('bannerPreview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('uploadBannerBtn').onclick = async () => {
+  const title = document.getElementById('bannerTitle').value.trim();
+  const subtitle = document.getElementById('bannerSubtitle').value.trim();
+  const link = document.getElementById('bannerLink').value.trim();
+
+  if (!title) { showToast('Enter banner title', 'error'); return; }
+  if (!bannerPreviewFile) { showToast('Select an image', 'error'); return; }
+
+  try {
+    document.getElementById('uploadBannerBtn').disabled = true;
+    document.getElementById('uploadBannerBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+    const formData = new FormData();
+    formData.append('banner', bannerPreviewFile);
+    formData.append('title', title);
+    formData.append('subtitle', subtitle);
+    formData.append('link', link);
+
+    const response = await fetch(bannerApiUrl, { method: 'POST', body: formData });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Banner upload failed');
+
+    document.getElementById('bannerTitle').value = '';
+    document.getElementById('bannerSubtitle').value = '';
+    document.getElementById('bannerLink').value = '';
+    document.getElementById('bannerFile').value = '';
+    document.getElementById('bannerPreview').style.display = 'none';
+    bannerPreviewFile = null;
+
+    showToast('Banner uploaded successfully!', 'success');
+    loadBanners();
+  } catch(e) {
+    showToast('Upload failed: ' + e.message, 'error');
+  } finally {
+    document.getElementById('uploadBannerBtn').disabled = false;
+    document.getElementById('uploadBannerBtn').innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Banner';
+  }
+};
+
+async function loadBanners() {
+  const c = document.getElementById('bannersList');
+  try {
+    const response = await fetch(bannerApiUrl);
+    if (!response.ok) throw new Error('Unable to fetch banners');
+    const banners = await response.json();
+    if (!Array.isArray(banners) || banners.length === 0) {
+      c.innerHTML = '<div class="empty-state"><i class="fas fa-images"></i><p>No banners uploaded yet</p></div>';
+      return;
+    }
+
+    c.innerHTML = '';
+    banners.forEach((banner) => {
+      c.innerHTML += `
+        <div class="user-item" style="align-items:start">
+          <div style="width:120px;height:70px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#f0f0f0">
+            <img src="${banner.imageUrl}" alt="" style="width:100%;height:100%;object-fit:cover">
+          </div>
+          <div class="user-info">
+            <div class="user-name">${esc(banner.title)} ${banner.enabled ? '<span class="badge-vip" style="background:#10b981;color:#fff;">ACTIVE</span>' : '<span class="badge-banned" style="background:#fee2e2;color:#b91c1c;">DISABLED</span>'}</div>
+            ${banner.subtitle ? `<div class="user-meta">${esc(banner.subtitle)}</div>` : ''}
+            ${banner.link ? `<div class="user-meta"><i class="fas fa-link"></i> ${esc(banner.link)}</div>` : ''}
+            <div class="user-meta" style="font-size:11px">${banner.timestamp ? new Date(banner.timestamp).toLocaleDateString() : '—'}</div>
+          </div>
+          <div class="user-actions" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+            <button class="btn-sm ${banner.enabled ? 'btn-green' : 'btn-red'}" onclick="toggleBanner('${banner.id}', ${banner.enabled ? 'false' : 'true'})">
+              <i class="fas fa-${banner.enabled ? 'eye-slash' : 'check'}"></i> ${banner.enabled ? 'Disable' : 'Enable'}
+            </button>
+            <button class="btn-sm btn-red" onclick="deleteBanner('${banner.id}')"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+        </div>`;
+    });
+  } catch (e) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Unable to load banners.</p></div>';
+  }
+}
+
+window.toggleBanner = async function(bid, enabled) {
+  try {
+    const response = await fetch(`${bannerApiUrl}/${bid}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Failed to update banner');
+    showToast(`Banner ${enabled ? 'enabled' : 'disabled'}!`, 'success');
+    loadBanners();
+  } catch (e) {
+    showToast('Failed to update banner: ' + e.message, 'error');
+  }
+};
+
+window.deleteBanner = async function(bid) {
+  if (!confirm('Delete this banner?')) return;
+  try {
+    const response = await fetch(`${bannerApiUrl}/${bid}`, { method: 'DELETE' });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Failed to delete banner');
+    showToast('Banner deleted', 'success');
+    loadBanners();
+  } catch (e) {
+    showToast('Failed to delete: ' + e.message, 'error');
+  }
+};
+
+// ===== PAYMENT METHODS MANAGEMENT =====
+document.getElementById('addPaymentBtn').onclick = async () => {
+  const name = document.getElementById('pmName').value.trim();
+  const desc = document.getElementById('pmDesc').value.trim();
+  const icon = document.getElementById('pmIcon').value;
+  const color = document.getElementById('pmColor').value;
+
+  if (!name) { showToast('Enter method name', 'error'); return; }
+
+  try {
+    await push(ref(db, 'payment_methods'), {
+      name,
+      description: desc,
+      icon,
+      color,
+      enabled: true,
+      timestamp: Date.now()
+    });
+
+    document.getElementById('pmName').value = '';
+    document.getElementById('pmDesc').value = '';
+    showToast('Payment method added!', 'success');
+    loadPaymentMethods();
+  } catch(e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+};
+
+async function loadPaymentMethods() {
+  const snap = await get(ref(db, 'payment_methods'));
+  const data = snap.exists() ? snap.val() : {};
+  const c = document.getElementById('paymentMethodsList');
+  const entries = Object.entries(data).sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0));
+
+  if (entries.length === 0) {
+    c.innerHTML = '<div class="empty-state"><i class="fas fa-credit-card"></i><p>No payment methods added yet</p></div>';
+    return;
+  }
+
+  c.innerHTML = '';
+  entries.forEach(([pid, p]) => {
+    const colors = p.color.split(',');
+    c.innerHTML += `
+      <div class="user-item">
+        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,${colors[0]},${colors[1]});display:grid;place-items:center;color:#fff;font-size:18px;flex-shrink:0">
+          <i class="fas ${p.icon}"></i>
+        </div>
+        <div class="user-info">
+          <div class="user-name">${esc(p.name)}</div>
+          <div class="user-meta">${esc(p.description||'—')}</div>
+        </div>
+        <div class="user-actions">
+          <button class="btn-sm ${p.enabled ? 'btn-green' : 'btn-red'}" onclick="togglePaymentMethod('${pid}',${!p.enabled})">
+            <i class="fas fa-${p.enabled ? 'check' : 'times'}"></i> ${p.enabled ? 'Active' : 'Disabled'}
+          </button>
+          <button class="btn-sm btn-red" onclick="deletePaymentMethod('${pid}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+  });
+}
+
+window.togglePaymentMethod = async function(pid, enabled) {
+  try {
+    await update(ref(db, `payment_methods/${pid}`), { enabled });
+    showToast(enabled ? 'Method enabled' : 'Method disabled', 'success');
+    loadPaymentMethods();
+  } catch(e) {
+    showToast('Failed', 'error');
+  }
+};
+
+window.deletePaymentMethod = async function(pid) {
+  if (!confirm('Delete this payment method?')) return;
+  try {
+    await remove(ref(db, `payment_methods/${pid}`));
+    showToast('Payment method deleted', 'success');
+    loadPaymentMethods();
+  } catch(e) {
+    showToast('Failed to delete', 'error');
+  }
+};
+
+</script>
+</body>
+</html>

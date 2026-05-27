@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invite Friends</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4a90e2, #6c63ff);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    .container {
+      margin-top: 40px;
+      background: #fff;
+      color: #333;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      color: #4a90e2;
+    }
+
+    p {
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .invite-code-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f0f4ff;
+      border: 2px solid #4a90e2;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #4a90e2;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .copy-btn {
+      background: #4a90e2;
+      color: #fff;
+    }
+
+    .copy-btn:hover {
+      background: #357abd;
+    }
+
+    .share-btn {
+      background: #6c63ff;
+      color: #fff;
+    }
+
+    .share-btn:hover {
+      background: #5548d9;
+    }
+  </style>
+</head>
+<body>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+  authDomain: "legentblog.firebaseapp.com",
+  projectId: "legentblog",
+  storageBucket: "legentblog.firebasestorage.app",
+  messagingSenderId: "927860914641",
+  appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+onAuthStateChanged(auth, (user)=>{ if(!user) location.href = "sign-up.html"; });
+</script>
+
+  <div class="container">
+    <h2>Invite Friends 🎉</h2>
+    <p>Share your invite code with friends and earn rewards when they join!</p>
+
+    <div class="invite-code-box" id="inviteBox">
+      <span id="inviteCode">ROTON777</span>
+      <button onclick="copyCode()" style="background:none;border:none;cursor:pointer;font-size:16px;color:#4a90e2;">📋</button>
+    </div>
+
+    <button class="btn copy-btn" onclick="copyCode()">Copy Code</button>
+    <button class="btn share-btn" onclick="shareCode()">Share Code</button>
+  </div>
+
+  <script>
+    const inviteCode = "ROTON777"; // তোমার ইনভাইট কোড
+
+    function copyCode(){
+      navigator.clipboard.writeText(inviteCode).then(()=>{
+        alert("✅ Invite Code Copied: " + inviteCode);
+      });
+    }
+
+    function shareCode(){
+      if(navigator.share){
+        navigator.share({
+          title: "Join me on this App!",
+          text: "Use my invite code to sign up: " + inviteCode,
+          url: window.location.href
+        }).catch(err=>console.log("Share failed:", err));
+      }else{
+        alert("Sharing not supported on this device!");
+      }
+    }
+  </script>
+
+</body>
+</html>

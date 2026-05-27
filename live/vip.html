@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIP</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#fff8e1; margin:0; padding:0; display:flex; justify-content:center; align-items:center; height:100vh;}
+    .card {background:#fff; padding:25px; border-radius:20px; width:90%; max-width:400px; box-shadow:0 6px 16px rgba(0,0,0,0.2); text-align:center;}
+    h2 {color:#d4af37;}
+    .badge {font-size:50px; margin:15px 0;}
+    button {padding:12px; width:100%; margin-top:12px; border:none; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer; background:#d4af37; color:#fff;}
+  </style>
+</head>
+<body>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {apiKey:"AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",authDomain:"legentblog.firebaseapp.com",projectId:"legentblog",storageBucket:"legentblog.firebasestorage.app",messagingSenderId:"927860914641",appId:"1:927860914641:web:bcc32c938878fb485c08f0"};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+onAuthStateChanged(auth,(user)=>{if(!user)location.href="sign-up.html";});
+</script>
+  <div class="card">
+    <h2>Become VIP ✨</h2>
+    <div class="badge">👑</div>
+    <p>Unlock premium features and enjoy exclusive rewards.</p>
+    <button>Upgrade Now</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dosti – Login</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <style>
+    :root{
+      --pill-radius: 9999px;
+    }
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Bengali", "Noto Sans", sans-serif;
+      color:#0b0b0b;
+      background:#000;
+    }
+    /* ===== Background ===== */
+    .bg{
+      position:fixed; inset:0;
+      background: url("dostibg.png") center/cover no-repeat;
+      filter: saturate(105%);
+    }
+    .overlay{
+      position:fixed; inset:0;
+      background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.35) 30%, rgba(0,0,0,.55) 60%, rgba(0,0,0,.65) 100%);
+      pointer-events:none;
+    }
+    /* ===== Layout ===== */
+    .wrap{
+      position:relative;
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      align-items:center;
+      padding:32px 18px 20px;
+    }
+    .topbar{
+      width:100%;
+      display:flex; justify-content:flex-end; align-items:center;
+      gap:8px; color:#fff; opacity:.85; font-size:12px;
+    }
+    .battery{display:inline-flex; align-items:center; gap:6px;}
+    /* ===== Card area ===== */
+    .center{
+      width:100%;
+      max-width:460px;
+      margin:0 auto;
+      display:flex; flex-direction:column; align-items:center;
+      gap:22px;
+    }
+    .logo{
+      width:112px; height:112px;
+      border-radius:24px;
+      background:#fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      display:grid; place-items:center; overflow:hidden;
+    }
+    .logo img{width:100%; height:100%; object-fit:cover;}
+    .appname{
+      color:#fff;
+      font-weight:700; letter-spacing:.4px;
+      text-shadow:0 2px 12px rgba(0,0,0,.4);
+      font-size:30px;
+    }
+    .stack{
+      width:100%;
+      display:flex; flex-direction:column; gap:14px;
+      margin-top:8px;
+    }
+    .btn{
+      width:100%;
+      border:none; outline:none;
+      background:#fff;
+      color:#0b0b0b;
+      padding:16px 20px;
+      border-radius: var(--pill-radius);
+      font-size:18px; font-weight:700;
+      display:flex; align-items:center; justify-content:center; gap:12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.20);
+      cursor:pointer; transition: transform .05s ease, box-shadow .2s ease, opacity .2s;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn .ic{width:22px; height:22px; display:inline-block;}
+    .btn-facebook{ background:#fff;}
+    .btn-google{ background:#fff;}
+    .or{
+      width:100%; display:flex; align-items:center; gap:12px; color:#eee; opacity:.9; font-weight:700; margin:2px 0;
+    }
+    .or::before,.or::after{
+      content:""; flex:1; height:1px; background:rgba(255,255,255,.5);
+    }
+    .phone-login{
+      width:74px; height:74px; border-radius:50%;
+      background: rgba(255,255,255,.93);
+      display:grid; place-items:center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      cursor:pointer; border:none;
+    }
+    .phone-login .ic{ width:30px; height:30px; }
+    .foot{
+      color:#fff; opacity:.95; font-size:14px; text-align:center; line-height:1.4;
+    }
+    .foot a{ color:#ffd56a; font-weight:700; text-decoration:none; }
+    .foot small{ opacity:.9; display:block; margin-top:10px; font-size:12px;}
+    /* ===== Modals ===== */
+    .modal{
+      position:fixed; inset:0; display:none; place-items:center;
+      background: rgba(0,0,0,.6); padding:18px; z-index:30;
+    }
+    .modal.open{ display:grid; }
+    .sheet{
+      width:100%; max-width:420px; background:#fff; border-radius:18px; padding:18px 18px 20px;
+      box-shadow:0 12px 40px rgba(0,0,0,.35);
+    }
+    .sheet h3{ margin:6px 0 14px; font-size:20px;}
+    .f{ display:flex; flex-direction:column; gap:10px;}
+    .f label{ font-size:14px; font-weight:600;}
+    .f input, .f select{
+      width:100%; padding:14px 12px; border-radius:12px; border:1px solid #e5e7eb; font-size:16px; background:#fff;
+    }
+    .row{ display:flex; gap:10px; }
+    .row > * { flex:1; }
+    .actions{ display:flex; gap:10px; margin-top:10px;}
+    .btn-sm{
+      padding:12px 14px; border-radius:12px; border:none; font-weight:700; cursor:pointer;
+      background:#111; color:#fff; flex:1;
+    }
+    .btn-ghost{
+      background:#f3f4f6; color:#111;
+    }
+    /* Success toast */
+    .toast{
+      position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+      background:#0ea5e9; color:#fff; padding:12px 16px; border-radius:12px; font-weight:700; display:none;
+      box-shadow:0 10px 30px rgba(0,0,0,.3); z-index:40;
+    }
+    .toast.show{ display:block; }
+    @media (min-width:480px){
+      .appname{ font-size:34px;}
+      .btn{ font-size:19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <div class="topbar">
+      <div class="battery"><span>20%</span></div>
+    </div>
+
+    <section class="center" role="main" aria-labelledby="appname">
+      <div class="logo" aria-hidden="true">
+        <img src="favicon.png" alt="দোস্তি" />
+      </div>
+      <div id="appname" class="appname">Dosti Live</div>
+
+      <div class="stack">
+        <button class="btn btn-email" id="emailOpen" type="button">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#333" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          Sign up with Email
+        </button>
+
+        <button class="btn btn-facebook" id="fbBtn" type="button">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.096 4.388 23.093 10.125 24v-8.438H7.078v-3.49h3.047V9.356c0-3.007 1.792-4.668 4.533-4.668 1.313 0 2.686.235 2.686.235v2.958h-1.514c-1.491 0-1.954.927-1.954 1.879v2.252h3.328l-.532 3.49h-2.796V24C19.612 23.093 24 18.096 24 12.073z"/></svg>
+          Facebook
+        </button>
+
+        <button class="btn btn-google" id="googleBtn" type="button">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.7 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 4 1.6l2.7-2.6C16.5 2.7 14.4 1.8 12 1.8 6.9 1.8 2.8 5.9 2.8 11s4.1 9.2 9.2 9.2c5.3 0 8.8-3.7 8.8-8.9 0-.6-.1-1-.1-1.1H12z"/>
+          </svg>
+          Google
+        </button>
+      </div>
+
+      <div class="or">OR</div>
+
+      <button class="phone-login" id="phoneOpen">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h10V4H7zm5 14.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      </button>
+    </section>
+
+    <footer class="foot">
+      <div>Log In means you agree to <a href="#" target="_blank">Term of Service</a> &amp; <a href="#" target="_blank">Privacy Policy</a></div>
+      <small>© <span id="yr"></span> Dosti</small>
+    </footer>
+  </main>
+
+  <!-- Phone Auth Modal -->
+  <div class="modal" id="phoneModal">
+    <div class="sheet">
+      <h3>Dosti Live chat</h3>
+      <div class="f">
+        <label>Phone Number (with country code)</label>
+        <input id="phoneInput" type="tel" placeholder="+8801XXXXXXXXX" />
+      </div>
+      <div id="recaptcha-container" style="margin-top:10px;"></div>
+      <div class="actions">
+        <button class="btn-sm btn-ghost" id="phoneCancel">Cancel</button>
+        <button class="btn-sm" id="sendOtp">Send OTP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTP Modal -->
+  <div class="modal" id="otpModal">
+    <div class="sheet">
+      <h3>Verify OTP</h3>
+      <div class="f">
+        <label>6-digit code</label>
+        <input id="otpInput" type="text" maxlength="6" placeholder="______" />
+      </div>
+      <div class="actions">
+        <button class="btn-sm btn-ghost" id="otpBack">Back</button>
+        <button class="btn-sm" id="verifyOtp">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Register Modal -->
+  <div class="modal" id="emailModal">
+    <div class="sheet">
+      <h3>Register with Email</h3>
+      <div class="f">
+        <label>Full Name</label>
+        <input id="regName" type="text" placeholder="Your full name" />
+        <label>Username</label>
+        <input id="regUsername" type="text" placeholder="Choose a username" />
+        <label>Email</label>
+        <input id="regEmail" type="email" placeholder="example@gmail.com" />
+        <label>Phone Number</label>
+        <input id="regPhone" type="tel" placeholder="+8801XXXXXXXXX" />
+        <label>Date of Birth</label>
+        <input id="regDob" type="date" />
+        <label>Gender</label>
+        <select id="regGender">
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+        <label>Password</label>
+        <input id="regPassword" type="password" placeholder="Min 6 characters" />
+      </div>
+      <div class="actions">
+        <button class="btn-sm btn-ghost" id="emailCancel">Cancel</button>
+        <button class="btn-sm" id="emailRegister">Register</button>
+      </div>
+      <p style="font-size:13px;color:#666;margin-top:10px;text-align:center">Already have an account? <a href="#" id="switchToLogin" style="color:#111;font-weight:700">Login</a></p>
+    </div>
+  </div>
+
+  <!-- Email Login Modal -->
+  <div class="modal" id="emailLoginModal">
+    <div class="sheet">
+      <h3>Login with Email</h3>
+      <div class="f">
+        <label>Email</label>
+        <input id="loginEmail" type="email" placeholder="example@gmail.com" />
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Your password" />
+      </div>
+      <div class="actions">
+        <button class="btn-sm btn-ghost" id="emailLoginCancel">Cancel</button>
+        <button class="btn-sm" id="emailLogin">Login</button>
+      </div>
+      <p style="font-size:13px;color:#666;margin-top:10px;text-align:center">New user? <a href="#" id="switchToRegister" style="color:#111;font-weight:700">Register</a></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Success ✅</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider,
+      RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+      authDomain: "legentblog.firebaseapp.com",
+      databaseURL: "https://legentblog-default-rtdb.firebaseio.com",
+      projectId: "legentblog",
+      storageBucket: "legentblog.firebasestorage.app",
+      messagingSenderId: "927860914641",
+      appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const rtdb = getDatabase(app);
+
+    // Save user data to Realtime Database
+    async function saveToRealtimeDB(uid, userData) {
+      const userRef = ref(rtdb, 'users/' + uid);
+      await set(userRef, {
+        uid: uid,
+        name: userData.name || "",
+        username: userData.username || "",
+        email: userData.email || "",
+        phone: userData.phone || "",
+        dob: userData.dob || "",
+        gender: userData.gender || "",
+        photoURL: userData.photoURL || "",
+        createdAt: new Date().toISOString()
+      });
+      console.log("Saved to Realtime DB:", uid);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    // Google Login
+    document.getElementById('googleBtn').addEventListener('click', async () => {
+      const provider = new GoogleAuthProvider();
+      try {
+        const res = await signInWithPopup(auth, provider);
+        await saveToRealtimeDB(res.user.uid, {
+          name: res.user.displayName || "",
+          email: res.user.email || "",
+          phone: res.user.phoneNumber || "",
+          photoURL: res.user.photoURL || ""
+        });
+        showToast("Google Login Success ✅");
+        setTimeout(() => location.href = "home.html", 1000);
+      } catch(err) { alert(err.message); }
+    });
+
+    // Facebook Login
+    document.getElementById('fbBtn').addEventListener('click', async () => {
+      const provider = new FacebookAuthProvider();
+      provider.addScope('email');
+      try {
+        const res = await signInWithPopup(auth, provider);
+        await saveToRealtimeDB(res.user.uid, {
+          name: res.user.displayName || "",
+          email: res.user.email || "",
+          phone: res.user.phoneNumber || ""
+        });
+        showToast("Facebook Login Success ✅");
+        setTimeout(() => location.href = "home.html", 1000);
+      } catch(err) { alert(err.message); }
+    });
+
+    // Phone OTP
+    let confirmationResult = null;
+    const phoneModal = document.getElementById('phoneModal');
+    const otpModal = document.getElementById('otpModal');
+
+    document.getElementById('phoneOpen').addEventListener('click', () => {
+      phoneModal.classList.add('open');
+    });
+    document.getElementById('phoneCancel').addEventListener('click', () => {
+      phoneModal.classList.remove('open');
+    });
+    document.getElementById('otpBack').addEventListener('click', () => {
+      otpModal.classList.remove('open');
+      phoneModal.classList.add('open');
+    });
+
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
+
+    document.getElementById('sendOtp').addEventListener('click', async () => {
+      const phone = document.getElementById('phoneInput').value.trim();
+      if (!phone) return alert("Enter phone number with country code!");
+      try {
+        confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+        phoneModal.classList.remove('open');
+        otpModal.classList.add('open');
+      } catch(err) { alert(err.message); }
+    });
+
+    document.getElementById('verifyOtp').addEventListener('click', async () => {
+      const code = document.getElementById('otpInput').value.trim();
+      if (!code) return alert("Enter OTP");
+      try {
+        const res = await confirmationResult.confirm(code);
+        await saveToRealtimeDB(res.user.uid, {
+          name: res.user.displayName || "",
+          email: res.user.email || "",
+          phone: res.user.phoneNumber || ""
+        });
+        otpModal.classList.remove('open');
+        showToast("Phone Login Success ✅");
+        setTimeout(() => location.href = "home.html", 1000);
+      } catch(err) { alert(err.message); }
+    });
+
+    // Email Modal Logic
+    const emailModal = document.getElementById('emailModal');
+    const emailLoginModal = document.getElementById('emailLoginModal');
+
+    document.getElementById('emailOpen').addEventListener('click', () => emailModal.classList.add('open'));
+    document.getElementById('emailCancel').addEventListener('click', () => emailModal.classList.remove('open'));
+    document.getElementById('emailLoginCancel').addEventListener('click', () => emailLoginModal.classList.remove('open'));
+    document.getElementById('switchToLogin').addEventListener('click', (e) => {
+      e.preventDefault();
+      emailModal.classList.remove('open');
+      emailLoginModal.classList.add('open');
+    });
+    document.getElementById('switchToRegister').addEventListener('click', (e) => {
+      e.preventDefault();
+      emailLoginModal.classList.remove('open');
+      emailModal.classList.add('open');
+    });
+
+    // Email Registration
+    document.getElementById('emailRegister').addEventListener('click', async () => {
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const dob = document.getElementById('regDob').value;
+      const gender = document.getElementById('regGender').value;
+      const password = document.getElementById('regPassword').value;
+
+      if (!name) return alert("Enter full name");
+      if (!username) return alert("Enter username");
+      if (!email) return alert("Enter email");
+      if (password.length < 6) return alert("Password must be at least 6 characters");
+
+      try {
+        const res = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(res.user, { displayName: name });
+        await saveToRealtimeDB(res.user.uid, { name, username, email, phone, dob, gender });
+        emailModal.classList.remove('open');
+        showToast("Registration Successful ✅");
+        setTimeout(() => location.href = "home.html", 1000);
+      } catch(err) { alert(err.message); }
+    });
+
+    // Email Login
+    document.getElementById('emailLogin').addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email) return alert("Enter email");
+      if (!password) return alert("Enter password");
+      try {
+        const res = await signInWithEmailAndPassword(auth, email, password);
+        // Ensure user exists in Realtime DB (merge if exists)
+        await saveToRealtimeDB(res.user.uid, {
+          name: res.user.displayName || "",
+          email: res.user.email || ""
+        });
+        emailLoginModal.classList.remove('open');
+        showToast("Login Successful ✅");
+        setTimeout(() => location.href = "home.html", 1000);
+      } catch(err) { alert(err.message); }
+    });
+
+    // Auto redirect if already logged in
+    onAuthStateChanged(auth, (user) => {
+      if (user && window.location.pathname.includes("login.html")) {
+        location.href = "home.html";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Wallet - Dosti Live</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root{
+    --bg:#0b0f14;
+    --card:#121821;
+    --muted:#9fb0c2;
+    --text:#eaf2ff;
+    --accent1:#ffb300;
+    --accent2:#ffd86b;
+    --accent3:#ffecb3;
+    --success:#2ecc71;
+    --danger:#ff4d4f;
+    --blue:#3b82f6;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:linear-gradient(180deg,#0a0f16 0%,#0b121a 40%,#0b0f14 100%);
+    font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+    color:var(--text); -webkit-tap-highlight-color:transparent;
+  }
+  .app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+  /* Topbar */
+  .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;background:rgba(11,15,20,.65);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .topbar h1{margin:0;font-size:20px;letter-spacing:.2px}
+  .iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden}
+  .iconbtn svg{width:20px;height:20px;fill:#cfe0ff}
+  .ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+  /* tabs */
+  .tabs{display:flex;gap:10px;padding:12px 16px}
+  .tab{flex:0 0 auto;padding:10px 16px;border-radius:999px;font-weight:700;
+    color:#bcd1ee;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);cursor:pointer;position:relative;overflow:hidden}
+  .tab.active{color:#0b0f14;background:linear-gradient(90deg,var(--accent2),var(--accent1));
+    border-color:transparent;box-shadow:0 6px 18px rgba(255,199,0,.35)}
+  .tab-diamond.active{background:linear-gradient(90deg,#a9d1ff,#74b6ff);box-shadow:0 6px 18px rgba(116,182,255,.35)}
+  /* header card */
+  .wallet-card{
+    margin:0 16px;border-radius:22px;padding:18px 16px 16px;
+    background:linear-gradient(135deg,#ffb300, #ffcf53 45%, #ffd86b 60%, #fff1c2);
+    color:#3b2600;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.25)
+  }
+  .wallet-card .title{opacity:.75;font-weight:700}
+  .wallet-card .amount{font-size:44px;line-height:1.05;margin:6px 0 8px;font-weight:900;letter-spacing:.5px}
+  .history{position:absolute;right:12px;top:12px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.08);
+    color:#3b2600;font-weight:800;border:1px solid rgba(0,0,0,.08);cursor:pointer}
+  .coin-badge{
+    position:absolute;right:-30px;bottom:-30px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(closest-side,#ffd86b 20%,#ffb300 55%,#d68c00 80%);
+    box-shadow:inset -12px -14px 32px rgba(0,0,0,.18), inset 10px 12px 28px rgba(255,255,255,.45);
+    filter:saturate(1.2)
+  }
+  .diamond-badge{
+    position:absolute;right:-30px;bottom:-30px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(closest-side,#a9d1ff 20%,#74b6ff 55%,#4a9eff 80%);
+    box-shadow:inset -12px -14px 32px rgba(0,0,0,.18), inset 10px 12px 28px rgba(255,255,255,.45);
+    filter:saturate(1.2)
+  }
+  /* promo banner */
+  .promo{margin:12px 16px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.08);
+    background:linear-gradient(90deg,#121821,#101722);position:relative}
+  .promo .strip{
+    padding:12px 14px;font-weight:900;letter-spacing:.3px;
+    background:linear-gradient(90deg,rgba(255,199,0,.15),rgba(255,199,0,.0));
+    color:#ffd86b
+  }
+  /* grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:12px 16px}
+  @media (max-width:420px){ .grid{grid-template-columns:1fr 1fr} }
+  .card{
+    background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;
+    position:relative;overflow:hidden;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease
+  }
+  .card:hover{transform:translateY(-2px)}
+  .card.selected{outline:0;box-shadow:0 10px 24px rgba(255,199,0,.18);transform:translateY(-3px)}
+  .card .c-icon{width:44px;height:44px;border-radius:50%;
+    background:radial-gradient(closest-side,#ffd86b 20%,#ffb300 62%,#d68c00 88%);box-shadow:inset -10px -12px 26px rgba(0,0,0,.2)}
+  .card .c-icon.diamond-icon{
+    background:radial-gradient(closest-side,#a9d1ff 20%,#74b6ff 62%,#4a9eff 88%)}
+  .card .big{font-size:20px;font-weight:900;margin-top:10px}
+  .card .bonus{font-weight:800;margin-top:2px;color:#ffd86b}
+  .card .price{margin-top:10px;font-weight:900;opacity:.9;color:#c9dbff}
+  .gift{position:absolute;right:8px;top:8px;font-size:12px;background:rgba(255,199,0,.12);color:#ffd86b;border:1px dashed #ffd86b;padding:4px 6px;border-radius:999px;font-weight:800}
+  /* big button */
+  .cta-wrap{padding:14px 16px 24px;margin-top:2px}
+  .btn{
+    width:100%;padding:16px 18px;border-radius:18px;font-size:18px;font-weight:900;letter-spacing:.3px;cursor:pointer;
+    color:#0b0f14;background:linear-gradient(90deg,#ffd86b,#ffb300);border:none;position:relative;overflow:hidden
+  }
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  /* animated border (outline) */
+  .a-border{position:relative}
+  .a-border::after{
+    content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:
+    conic-gradient(from var(--a,0deg), #ffd86b, #ffb300, #ffd86b, #fff1c2, #ffd86b);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite: exclude;
+    animation:spin 6s linear infinite
+  }
+  @keyframes spin{to{--a:360deg}}
+  /* ripple */
+  .ripple{position:relative;overflow:hidden}
+  .ripple-effect{
+    position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);
+    background:rgba(255,255,255,.35);animation:ripple .6s ease-out forwards
+  }
+  @keyframes ripple{from{width:0;height:0;opacity:.6} to{width:360px;height:360px;opacity:0}}
+  /* toast + sheet */
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f1520;border:1px solid rgba(255,255,255,.08);
+    color:#d8e7ff;padding:10px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  .sheet{position:fixed;inset:0;background:rgba(5,8,12,.55);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:100}
+  .sheet .panel{width:100%;max-width:560px;background:#0f1520;border-top-left-radius:20px;border-top-right-radius:20px;border:1px solid rgba(255,255,255,.08);
+    padding:14px 16px 18px;max-height:85vh;overflow-y:auto}
+  .sheet h3{margin:4px 0 12px}
+  .rec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+  .muted{color:var(--muted)}
+  .record-empty{padding:10px 0 16px;color:#b6c6dd}
+  /* small helpers */
+  .row{display:flex;gap:10px;align-items:center}
+  .sp{flex:1}
+  /* Loading */
+  .loading-spinner{display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.15);border-radius:50%;border-top-color:#ffd86b;animation:spin-load .8s linear infinite}
+  @keyframes spin-load{to{transform:rotate(360deg)}}
+  /* Payment Method Cards */
+  .pm-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .pm-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);cursor:pointer;transition:.15s}
+  .pm-item:hover{background:rgba(255,255,255,.07)}
+  .pm-item.selected{border-color:#ffd86b;background:rgba(255,199,0,.08)}
+  .pm-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px;flex-shrink:0}
+  .pm-info{flex:1}
+  .pm-name{font-weight:700;font-size:15px}
+  .pm-desc{font-size:12px;color:var(--muted);margin-top:2px}
+  .pm-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;transition:.15s}
+  .pm-item.selected .pm-check{border-color:#ffd86b;background:#ffd86b}
+  .pm-item.selected .pm-check::after{content:"";width:8px;height:8px;border-radius:50%;background:#0b0f14}
+  /* Form fields */
+  .form-field{margin-top:12px}
+  .form-field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .form-field input,.form-field textarea{width:100%;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--text);font-size:14px;outline:none;transition:.2s}
+  .form-field input:focus,.form-field textarea:focus{border-color:rgba(255,199,0,.5)}
+  .form-field textarea{resize:vertical;min-height:60px}
+  /* Status badges */
+  .status-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase}
+  .status-pending{background:rgba(245,158,11,.15);color:#fbbf24}
+  .status-approved{background:rgba(16,185,129,.15);color:#34d399}
+  .status-rejected{background:rgba(239,68,68,.15);color:#f87171}
+  /* Order summary */
+  .order-summary{background:rgba(255,255,255,.04);border-radius:16px;padding:14px;margin:12px 0;border:1px solid rgba(255,255,255,.08)}
+  .order-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+  .order-row .label{color:var(--muted)}
+  .order-row .value{font-weight:700}
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="iconbtn ghost ripple" aria-label="Back" onclick="window.location.href='profile.html'">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </div>
+      <h1>Wallet</h1>
+      <div class="iconbtn ghost ripple" aria-label="Record" id="openRecord">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"/></svg>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab a-border ripple active" data-tab="coins">Coins</div>
+      <div class="tab tab-diamond a-border ripple" data-tab="diamonds">Diamonds</div>
+      <div class="sp"></div>
+    </div>
+
+    <!-- Header Card -->
+    <section class="wallet-card a-border" id="headerCard">
+      <button class="history ripple" id="btnHistory">History</button>
+      <div class="title" id="cardTitle">My Coins</div>
+      <div class="amount" id="balance"><span class="loading-spinner"></span></div>
+      <div class="row muted" style="font-weight:700" id="cardSubtitle">Select a plan to recharge</div>
+      <div class="coin-badge" id="cardBadge" aria-hidden="true"></div>
+    </section>
+
+    <!-- Promo -->
+    <div class="promo a-border">
+      <div class="strip">Recharge Benefit - Every recharge gets bonus!</div>
+    </div>
+
+    <!-- Options Grid -->
+    <section class="grid" id="grid"></section>
+
+    <!-- CTA -->
+    <div class="cta-wrap">
+      <button class="btn a-border ripple" id="btnRecharge" disabled>Recharge Now</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- History Sheet -->
+  <div class="sheet" id="historySheet">
+    <div class="panel">
+      <div class="row" style="margin-bottom:6px">
+        <h3 style="margin:0">Recharge History</h3>
+        <div class="sp"></div>
+        <div class="iconbtn ghost ripple" id="closeHistorySheet" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </div>
+      </div>
+      <div id="records"></div>
+    </div>
+  </div>
+
+  <!-- Payment Method Sheet -->
+  <div class="sheet" id="paymentSheet">
+    <div class="panel">
+      <div class="row" style="margin-bottom:6px">
+        <h3 style="margin:0">Select Payment Method</h3>
+        <div class="sp"></div>
+        <div class="iconbtn ghost ripple" id="closePaymentSheet" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary" id="orderSummary"></div>
+
+      <!-- Payment Methods List -->
+      <div class="pm-list" id="pmList">
+        <div style="text-align:center;padding:20px;color:var(--muted)"><span class="loading-spinner"></span><br><br>Loading payment methods...</div>
+      </div>
+
+      <!-- Transaction Details -->
+      <div id="txnFields" style="display:none">
+        <div class="form-field">
+          <label>Transaction ID / Reference Number *</label>
+          <input type="text" id="txnId" placeholder="Enter your transaction ID">
+        </div>
+        <div class="form-field">
+          <label>Payment Account (your number/ID)</label>
+          <input type="text" id="payAccount" placeholder="e.g., 01XXXXXXXXX">
+        </div>
+        <div class="form-field">
+          <label>Notes (optional)</label>
+          <textarea id="txnNotes" placeholder="Any additional info..."></textarea>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div style="padding:14px 0 8px">
+        <button class="btn a-border ripple" id="btnSubmitOrder" disabled>Submit Order</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------- Firebase Auth Guard ---------- */
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, push, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",
+  authDomain: "legentblog.firebaseapp.com",
+  databaseURL: "https://legentblog-default-rtdb.firebaseio.com",
+  projectId: "legentblog",
+  storageBucket: "legentblog.firebasestorage.app",
+  messagingSenderId: "927860914641",
+  appId: "1:927860914641:web:bcc32c938878fb485c08f0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+/* ---------- State ---------- */
+let currentUser = null;
+let userData = {};
+let paymentMethods = [];
+let selectedPlanId = null;
+let selectedPaymentId = null;
+let currentTab = "coins";
+
+/* ---------- Plans ---------- */
+const COIN_PLANS = [
+  { id:"c1", coins:10000, bonus:3000,  bdt:12,   gift:true },
+  { id:"c2", coins:100000,bonus:30000, bdt:120,  gift:true },
+  { id:"c3", coins:500000,bonus:50000, bdt:650,  gift:false},
+  { id:"c4", coins:2500000,bonus:500000,bdt:3200,gift:false},
+  { id:"c5", coins:10000000,bonus:2700000,bdt:13000,gift:false},
+];
+
+const DIAMOND_PLANS = [
+  { id:"d1", diamonds:100,  bonus:10,   bdt:50,   gift:true },
+  { id:"d2", diamonds:500,  bonus:80,   bdt:240,  gift:true },
+  { id:"d3", diamonds:1200, bonus:200,  bdt:550,  gift:false},
+  { id:"d4", diamonds:5000, bonus:1000, bdt:2200, gift:false},
+  { id:"d5", diamonds:20000,bonus:5000, bdt:8500, gift:false},
+];
+
+/* ---------- Helpers ---------- */
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+
+function format(n){
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._hide);
+  t._hide = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function rippleify(el){
+  el.addEventListener("click", function(e){
+    const r = document.createElement("span");
+    r.className = "ripple-effect";
+    const rect = this.getBoundingClientRect();
+    r.style.left = (e.clientX - rect.left) + "px";
+    r.style.top  = (e.clientY - rect.top)  + "px";
+    this.appendChild(r);
+    setTimeout(()=>r.remove(), 650);
+  });
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------- Load User Data ---------- */
+function loadUserData(uid) {
+  onValue(ref(db, `users/${uid}`), (snap) => {
+    userData = snap.exists() ? snap.val() : {};
+    updateBalanceDisplay();
+  });
+}
+
+function updateBalanceDisplay() {
+  if (currentTab === "coins") {
+    $("#balance").textContent = format(userData.coins || 0);
+  } else {
+    $("#balance").textContent = format(userData.diamonds || 0);
+  }
+}
+
+/* ---------- Load Payment Methods from Admin ---------- */
+function loadPaymentMethods() {
+  onValue(ref(db, 'payment_methods'), (snap) => {
+    const data = snap.exists() ? snap.val() : {};
+    paymentMethods = [];
+    Object.entries(data).forEach(([pid, p]) => {
+      if (p.enabled) {
+        paymentMethods.push({ id: pid, ...p });
+      }
+    });
+  });
+}
+
+/* ---------- UI Build ---------- */
+function buildGrid(){
+  const grid = $("#grid");
+  grid.innerHTML = "";
+  const plans = currentTab === "coins" ? COIN_PLANS : DIAMOND_PLANS;
+  const isCoin = currentTab === "coins";
+
+  plans.forEach(p=>{
+    const card = document.createElement("div");
+    card.className = "card a-border ripple";
+    card.dataset.id = p.id;
+
+    const amount = isCoin ? p.coins : p.diamonds;
+    const bonusAmt = p.bonus;
+    const label = isCoin ? "coins" : "diamonds";
+
+    card.innerHTML = `
+      ${p.gift?`<div class="gift">BONUS</div>`:""}
+      <div class="c-icon ${isCoin?'':'diamond-icon'}"></div>
+      <div class="big">${format(amount)}</div>
+      <div class="bonus" style="color:${isCoin?'#ffd86b':'#a9d1ff'}">+${format(bonusAmt)}</div>
+      <div class="price">${p.bdt} BDT</div>
+    `;
+    rippleify(card);
+    card.addEventListener("click",()=>selectPlan(p.id));
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- Interactions ---------- */
+function selectPlan(id){
+  selectedPlanId = id;
+  $$(".card").forEach(c=>{
+    const isSelected = c.dataset.id == id;
+    c.classList.toggle("selected", isSelected);
+  });
+  $("#btnRecharge").disabled = false;
+}
+
+/* ---------- Recharge Button -> Open Payment Sheet ---------- */
+$("#btnRecharge").addEventListener("click", ()=>{
+  if(!selectedPlanId) return;
+  openPaymentSheet();
+});
+
+function openPaymentSheet() {
+  const plans = currentTab === "coins" ? COIN_PLANS : DIAMOND_PLANS;
+  const plan = plans.find(p=>p.id === selectedPlanId);
+  if(!plan) return;
+
+  const isCoin = currentTab === "coins";
+  const amount = isCoin ? plan.coins : plan.diamonds;
+  const label = isCoin ? "Coins" : "Diamonds";
+
+  // Order summary
+  $("#orderSummary").innerHTML = `
+    <div class="order-row"><span class="label">${label}</span><span class="value">${format(amount)}</span></div>
+    <div class="order-row"><span class="label">Bonus</span><span class="value" style="color:${isCoin?'#ffd86b':'#a9d1ff'}">+${format(plan.bonus)}</span></div>
+    <div class="order-row"><span class="label">Total ${label}</span><span class="value">${format(amount + plan.bonus)}</span></div>
+    <div class="order-row" style="border-top:1px solid rgba(255,255,255,.1);padding-top:10px;margin-top:4px">
+      <span class="label" style="font-size:16px;font-weight:700">Amount to Pay</span>
+      <span class="value" style="font-size:20px;color:#ffd86b">${plan.bdt} BDT</span>
+    </div>
+  `;
+
+  // Payment methods
+  renderPaymentMethods();
+
+  // Reset
+  selectedPaymentId = null;
+  $("#txnFields").style.display = "none";
+  $("#txnId").value = "";
+  $("#payAccount").value = "";
+  $("#txnNotes").value = "";
+  $("#btnSubmitOrder").disabled = true;
+
+  $("#paymentSheet").style.display = "flex";
+}
+
+function renderPaymentMethods() {
+  const pmList = $("#pmList");
+  if (paymentMethods.length === 0) {
+    pmList.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted)">
+      <i class="fas fa-exclamation-circle" style="font-size:28px;margin-bottom:8px;display:block;opacity:.5"></i>
+      No payment methods available right now.<br>Please try again later.
+    </div>`;
+    return;
+  }
+
+  pmList.innerHTML = "";
+  paymentMethods.forEach(pm => {
+    const colors = pm.color ? pm.color.split(",") : ["#667eea","#764ba2"];
+    const div = document.createElement("div");
+    div.className = "pm-item";
+    div.dataset.id = pm.id;
+    div.innerHTML = `
+      <div class="pm-icon" style="background:linear-gradient(135deg,${colors[0]},${colors[1]})">
+        <i class="fas ${pm.icon || 'fa-credit-card'}"></i>
+      </div>
+      <div class="pm-info">
+        <div class="pm-name">${esc(pm.name)}</div>
+        ${pm.description ? `<div class="pm-desc">${esc(pm.description)}</div>` : ''}
+      </div>
+      <div class="pm-check"></div>
+    `;
+    div.addEventListener("click", () => selectPaymentMethod(pm.id));
+    pmList.appendChild(div);
+  });
+}
+
+function selectPaymentMethod(id) {
+  selectedPaymentId = id;
+  $$(".pm-item").forEach(el => {
+    el.classList.toggle("selected", el.dataset.id === id);
+  });
+  $("#txnFields").style.display = "block";
+  $("#btnSubmitOrder").disabled = false;
+}
+
+/* ---------- Submit Order ---------- */
+$("#btnSubmitOrder").addEventListener("click", async ()=>{
+  if(!selectedPlanId || !selectedPaymentId || !currentUser) return;
+
+  const txnId = $("#txnId").value.trim();
+  if(!txnId) {
+    toast("Please enter Transaction ID");
+    return;
+  }
+
+  const plans = currentTab === "coins" ? COIN_PLANS : DIAMOND_PLANS;
+  const plan = plans.find(p=>p.id === selectedPlanId);
+  const pm = paymentMethods.find(p=>p.id === selectedPaymentId);
+  if(!plan || !pm) return;
+
+  const isCoin = currentTab === "coins";
+  const amount = isCoin ? plan.coins : plan.diamonds;
+
+  // Disable button
+  $("#btnSubmitOrder").disabled = true;
+  $("#btnSubmitOrder").textContent = "Submitting...";
+
+  try {
+    const orderData = {
+      uid: currentUser.uid,
+      userEmail: currentUser.email || "",
+      userName: userData.name || currentUser.displayName || "User",
+      type: currentTab, // "coins" or "diamonds"
+      amount: plan.bdt,
+      transactionId: txnId,
+      paymentMethod: pm.name,
+      paymentMethodId: pm.id,
+      paymentAccount: $("#payAccount").value.trim(),
+      notes: $("#txnNotes").value.trim(),
+      status: "pending",
+      timestamp: Date.now()
+    };
+
+    if (isCoin) {
+      orderData.coins = plan.coins;
+      orderData.bonusCoins = plan.bonus;
+      orderData.totalCoins = plan.coins + plan.bonus;
+    } else {
+      orderData.diamonds = plan.diamonds;
+      orderData.bonusDiamonds = plan.bonus;
+      orderData.totalDiamonds = plan.diamonds + plan.bonus;
+    }
+
+    await push(ref(db, 'recharges'), orderData);
+
+    // Close sheet
+    closePaymentSheet();
+    toast("Order submitted! Waiting for admin approval.");
+
+    // Reset selection
+    selectedPlanId = null;
+    $$(".card").forEach(c=>c.classList.remove("selected"));
+    $("#btnRecharge").disabled = true;
+
+    // Reload history
+    loadOrderHistory();
+
+  } catch(e) {
+    toast("Failed to submit order: " + e.message);
+  } finally {
+    $("#btnSubmitOrder").disabled = false;
+    $("#btnSubmitOrder").textContent = "Submit Order";
+  }
+});
+
+function closePaymentSheet() {
+  $("#paymentSheet").style.display = "none";
+}
+
+/* ---------- Order History ---------- */
+async function loadOrderHistory() {
+  if(!currentUser) return;
+
+  try {
+    const snap = await get(ref(db, 'recharges'));
+    const data = snap.exists() ? snap.val() : {};
+
+    // Filter by current user and current tab
+    let orders = [];
+    Object.entries(data).forEach(([rid, r]) => {
+      if (r.uid === currentUser.uid && r.type === currentTab) {
+        orders.push({ id: rid, ...r });
+      }
+      // Also include old-style diamond orders (without type field) in diamonds tab
+      if (r.uid === currentUser.uid && !r.type && currentTab === "diamonds" && r.diamonds) {
+        orders.push({ id: rid, ...r });
+      }
+    });
+
+    orders.sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+    renderRecords(orders);
+  } catch(e) {
+    console.error("Failed to load history:", e);
+  }
+}
+
+function renderRecords(orders){
+  const box = $("#records");
+  if(!orders || orders.length===0){
+    box.innerHTML = `<div class="record-empty">No recharge history yet.</div>`;
+    return;
+  }
+
+  const isCoin = currentTab === "coins";
+
+  box.innerHTML = orders.map(r=>{
+    const when = r.timestamp ? new Date(r.timestamp).toLocaleString() : "---";
+    let statusClass = "status-pending";
+    let statusText = "Pending";
+    if(r.status === "approved") { statusClass = "status-approved"; statusText = "Approved"; }
+    else if(r.status === "rejected") { statusClass = "status-rejected"; statusText = "Rejected"; }
+
+    const displayAmount = isCoin
+      ? `${format(r.coins||r.totalCoins||0)} coins`
+      : `${format(r.diamonds||r.totalDiamonds||0)} diamonds`;
+
+    return `
+      <div class="rec">
+        <div>
+          <div style="font-weight:800">${displayAmount}</div>
+          <div class="muted" style="font-size:12px">${esc(r.paymentMethod||"---")} - ${r.amount||0} BDT</div>
+          <div class="muted" style="font-size:11px">${when}</div>
+          ${r.status === "rejected" && r.rejectReason ? `<div style="font-size:11px;color:#f87171;margin-top:4px"><i class="fas fa-info-circle"></i> ${esc(r.rejectReason)}</div>` : ''}
+        </div>
+        <div style="text-align:right">
+          <span class="status-badge ${statusClass}">${statusText}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ---------- Tabs ---------- */
+$$(".tab").forEach(t=>{
+  rippleify(t);
+  t.addEventListener("click", ()=>{
+    $$(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    currentTab = t.dataset.tab;
+
+    const head = $("#headerCard");
+    if(currentTab==="coins"){
+      $("#cardTitle").textContent="My Coins";
+      head.style.background="linear-gradient(135deg,#ffb300,#ffcf53 45%,#ffd86b 60%,#fff1c2)";
+      $("#cardBadge").className = "coin-badge";
+    }else{
+      $("#cardTitle").textContent="My Diamonds";
+      head.style.background="linear-gradient(135deg,#74b6ff,#a9d1ff 45%,#d2e6ff 60%,#ffffff)";
+      $("#cardBadge").className = "diamond-badge";
+    }
+
+    updateBalanceDisplay();
+    buildGrid();
+    selectedPlanId = null;
+    $("#btnRecharge").disabled = true;
+    loadOrderHistory();
+    toast(t.textContent + " tab");
+  });
+});
+
+/* ---------- Sheet Controls ---------- */
+$("#btnHistory").addEventListener("click", ()=>{ loadOrderHistory(); $("#historySheet").style.display="flex"; });
+$("#openRecord").addEventListener("click", ()=>{ loadOrderHistory(); $("#historySheet").style.display="flex"; });
+$("#closeHistorySheet").addEventListener("click", ()=>{ $("#historySheet").style.display="none"; });
+$("#closePaymentSheet").addEventListener("click", closePaymentSheet);
+
+// Close sheets on backdrop click
+["historySheet","paymentSheet"].forEach(id => {
+  document.getElementById(id).addEventListener("click", function(e) {
+    if(e.target === this) this.style.display = "none";
+  });
+});
+
+/* ---------- Attach ripple ---------- */
+$$(".ripple").forEach(rippleify);
+
+/* ---------- Keyboard Nav ---------- */
+document.addEventListener("keydown", (e)=>{
+  const plans = currentTab === "coins" ? COIN_PLANS : DIAMOND_PLANS;
+  if(["ArrowRight","ArrowDown"].includes(e.key)){
+    const idx = plans.findIndex(p=>p.id===selectedPlanId);
+    const next = plans[Math.min(plans.length-1, (idx<0?0:idx+1))];
+    selectPlan(next.id);
+  }
+  if(["ArrowLeft","ArrowUp"].includes(e.key)){
+    const idx = plans.findIndex(p=>p.id===selectedPlanId);
+    const prev = plans[Math.max(0, (idx<=0?0:idx-1))];
+    selectPlan(prev.id);
+  }
+  if(e.key==="Enter" && !$("#btnRecharge").disabled) $("#btnRecharge").click();
+});
+
+/* ---------- Firebase Auth ---------- */
+onAuthStateChanged(auth, (user)=>{
+  if(!user) {
+    location.href = "sign-up.html";
+    return;
+  }
+  currentUser = user;
+  loadUserData(user.uid);
+  loadPaymentMethods();
+  buildGrid();
+  loadOrderHistory();
+});
+</script>
+</body>
+</html>

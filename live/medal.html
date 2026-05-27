@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medals</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#fef8f8; margin:0; padding:20px;}
+    h2 {text-align:center; color:#e67e22;}
+    .medal-box {display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:20px;}
+    .medal {background:#fff; padding:15px; border-radius:15px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    .medal span {font-size:40px;}
+    .medal h3 {margin:10px 0 5px; font-size:16px;}
+  </style>
+</head>
+<body>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {apiKey:"AIzaSyDjNkSAMiSlmF7mVuQC7C08rGqSTvGIvJM",authDomain:"legentblog.firebaseapp.com",projectId:"legentblog",storageBucket:"legentblog.firebasestorage.app",messagingSenderId:"927860914641",appId:"1:927860914641:web:bcc32c938878fb485c08f0"};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+onAuthStateChanged(auth,(user)=>{if(!user)location.href="sign-up.html";});
+</script>
+  <h2>🏅 My Medals</h2>
+  <div class="medal-box">
+    <div class="medal"><span>🥇</span><h3>Gold</h3><p>3 Medals</p></div>
+    <div class="medal"><span>🥈</span><h3>Silver</h3><p>5 Medals</p></div>
+    <div class="medal"><span>🥉</span><h3>Bronze</h3><p>10 Medals</p></div>
+    <div class="medal"><span>🏆</span><h3>Champion</h3><p>1 Title</p></div>
+  </div>
+</body>
+</html>
